@@ -1,0 +1,918 @@
+﻿@* Views/LeavePolicy/Index.cshtml *@
+@model FIREBASEASPMVC.Models.LeavePolicyViewModel
+@{
+    ViewData["Title"] = "Leave Policy Management";
+}
+
+<div class="container-fluid px-4">
+    <!-- Premium Header Section -->
+    <div class="premium-header mb-5">
+        <div class="header-background">
+            <div class="header-content-wrapper">
+                <div class="header-main">
+                    <div class="header-text">
+                        <div class="welcome-badge">
+                            <i class="fas fa-cog me-2"></i>Leave Policy Management
+                        </div>
+                        <h1 class="page-title">
+                            <span class="title-gradient">Policy Overview</span>
+                        </h1>
+                        <p class="page-subtitle">Manage and monitor leave policies across your organization</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-pill">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>@Model.CurrentAssignments.Count Leave Types</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-users"></i>
+                            <span>All Employees</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-sync"></i>
+                            <span>Real-time Updates</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-ring">
+                            <span class="initials">LP</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h4>Policy Manager</h4>
+                        <p>Leave Configuration</p>
+                        <div class="profile-status">
+                            <div class="status-indicator active"></div>
+                            <span>Active Policies</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <a asp-controller="LeaveAssignment" asp-action="Index" class="btn-profile-action">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="premium-alert success">
+                    <div class="alert-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h6>Success!</h6>
+                        <p>@TempData["SuccessMessage"]</p>
+                    </div>
+                    <button type="button" class="alert-close" data-bs-dismiss="alert">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="premium-alert error">
+                    <div class="alert-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h6>Error!</h6>
+                        <p>@TempData["ErrorMessage"]</p>
+                    </div>
+                    <button type="button" class="alert-close" data-bs-dismiss="alert">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row">
+        <div class="col-12">
+            <div class="premium-data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-calendar-check me-3"></i>
+                        <h3>Current Leave Policies</h3>
+                    </div>
+                    <div class="data-card-actions">
+                        <a class="btn-action-primary" asp-controller="LeaveAssignment" asp-action="Index">
+                            <i class="fas fa-user-edit me-2"></i>Edit Leave Types
+                        </a>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <!-- Current Assigned Days Cards -->
+                    <div class="section-header">
+                        <h5 class="section-title">
+                            <i class="fas fa-chart-bar me-2"></i>Current Assigned Leave Days
+                        </h5>
+                        <p class="section-subtitle">Real-time overview of all leave type allocations</p>
+                    </div>
+
+                    <div class="row g-4" id="leaveCardsContainer">
+                        @foreach (var assignment in Model.CurrentAssignments)
+                        {
+                            <div class="col-xl-4 col-lg-6 col-md-6">
+                                <div class="premium-stat-card @GetCardColorClass(assignment.ColorClass)">
+                                    <div class="stat-glow"></div>
+                                    <div class="stat-content">
+                                        <div class="stat-icon-wrapper @GetIconColorClass(assignment.ColorClass)">
+                                            <i class="fas @GetLeaveIcon(assignment.LeaveType)"></i>
+                                        </div>
+                                        <div class="stat-details">
+                                            <div class="stat-number" id="@assignment.FirebaseKey-days">
+                                                @assignment.AssignedDays
+                                            </div>
+                                            <div class="stat-label">@assignment.LeaveType</div>
+                                            <div class="stat-trend up">
+                                                <i class="fas @GetAccrualIcon(assignment.Accrual)"></i>
+                                                <span>@assignment.Accrual</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="policy-details">
+                                            <div class="policy-item">
+                                                <i class="fas @(assignment.CarryOver ? "fa-check-circle text-success" : "fa-times-circle text-danger")"></i>
+                                                <span>Carry Over: @(assignment.CarryOver ? "Yes" : "No")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetLeaveIcon(string leaveType)
+    {
+        return leaveType switch
+        {
+            "Annual Leave" => "fa-sun",
+            "Sick Leave" => "fa-heart-pulse",
+            "Casual Leave" => "fa-calendar-day",
+            "Maternity Leave" => "fa-baby",
+            "Paternity Leave" => "fa-person",
+            "Unpaid Leave" => "fa-money-bill-wave",
+            _ => "fa-calendar"
+        };
+    }
+
+    private string GetAccrualIcon(string accrual)
+    {
+        return accrual.ToLower() switch
+        {
+            "monthly" => "fa-calendar-alt",
+            "yearly" => "fa-calendar-star",
+            "quarterly" => "fa-calendar-week",
+            _ => "fa-calendar"
+        };
+    }
+
+    private string GetCardColorClass(string colorClass)
+    {
+        return colorClass?.ToLower() switch
+        {
+            "primary" => "primary-stat",
+            "success" => "success-stat",
+            "warning" => "warning-stat",
+            "danger" => "error-stat",
+            "info" => "info-stat",
+            "secondary" => "secondary-stat",
+            _ => "primary-stat"
+        };
+    }
+
+    private string GetIconColorClass(string colorClass)
+    {
+        return colorClass?.ToLower() switch
+        {
+            "primary" => "primary-stat",
+            "success" => "success-stat",
+            "warning" => "warning-stat",
+            "danger" => "error-stat",
+            "info" => "info-stat",
+            "secondary" => "secondary-stat",
+            _ => "primary-stat"
+        };
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Premium Design System */
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #8B5CF6;
+            --secondary: #06B6D4;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            /* Premium Gradients */
+            --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --gradient-info: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            --gradient-secondary: linear-gradient(135deg, #06B6D4 0%, #0891B2 100%);
+            /* Enhanced Shadows */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .container-fluid {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Premium Header Styles */
+        .premium-header {
+            margin-bottom: 2rem;
+        }
+
+        .header-background {
+            background: var(--gradient-primary);
+            border-radius: 1.5rem;
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+            margin: 0 1rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+            .header-background::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.05)" points="0,1000 1000,0 1000,1000"/></svg>');
+                background-size: cover;
+            }
+
+        .header-content-wrapper {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #E0E7FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 500px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 280px;
+        }
+
+        .profile-avatar {
+            position: relative;
+        }
+
+        .avatar-ring {
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        .profile-info h4 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+            .status-indicator.active {
+                background: #10B981;
+            }
+
+        .profile-actions {
+            margin-left: auto;
+        }
+
+        .btn-profile-action {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .btn-profile-action:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Premium Alerts */
+        .premium-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid;
+            position: relative;
+            animation: slideInDown 0.3s ease;
+        }
+
+            .premium-alert.success {
+                background: rgba(16, 185, 129, 0.1);
+                border-color: rgba(16, 185, 129, 0.2);
+                color: var(--success);
+            }
+
+            .premium-alert.error {
+                background: rgba(239, 68, 68, 0.1);
+                border-color: rgba(239, 68, 68, 0.2);
+                color: var(--error);
+            }
+
+        .alert-icon {
+            font-size: 1.25rem;
+            margin-top: 0.125rem;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+            .alert-content h6 {
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+            }
+
+            .alert-content p {
+                margin: 0;
+                color: var(--text-primary);
+                font-size: 0.875rem;
+            }
+
+        .alert-close {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+            .alert-close:hover {
+                background: rgba(0, 0, 0, 0.1);
+            }
+
+        /* Premium Data Cards */
+        .premium-data-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .data-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .data-card-title h3 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+            }
+
+            .data-card-title i {
+                color: var(--primary);
+                font-size: 1.5rem;
+            }
+
+        .data-card-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn-action-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+            .btn-action-primary:hover {
+                background: var(--primary-dark);
+                color: white;
+                text-decoration: none;
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+        .data-card-body {
+            padding: 2rem;
+        }
+
+        /* Section Header */
+        .section-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Premium Stat Cards */
+        .premium-stat-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .premium-stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-xl);
+            }
+
+        .stat-glow {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .premium-stat-card:hover .stat-glow {
+            opacity: 0.1;
+        }
+
+        .stat-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon-wrapper {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 1rem;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .primary-stat .stat-icon-wrapper {
+            background: var(--gradient-primary);
+        }
+
+        .success-stat .stat-icon-wrapper {
+            background: var(--gradient-success);
+        }
+
+        .warning-stat .stat-icon-wrapper {
+            background: var(--gradient-warning);
+        }
+
+        .error-stat .stat-icon-wrapper {
+            background: var(--gradient-error);
+        }
+
+        .info-stat .stat-icon-wrapper {
+            background: var(--gradient-info);
+        }
+
+        .secondary-stat .stat-icon-wrapper {
+            background: var(--gradient-secondary);
+        }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+            .stat-trend.up {
+                color: var(--success);
+            }
+
+            .stat-trend i {
+                font-size: 0.6rem;
+            }
+
+        .card-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .policy-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .policy-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+            .policy-item i {
+                font-size: 0.7rem;
+            }
+
+        /* Animation for number updates */
+        .text-pulse {
+            animation: pulse 1s ease-in-out;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+                color: var(--text-primary);
+            }
+
+            50% {
+                transform: scale(1.1);
+                color: var(--primary);
+            }
+
+            100% {
+                transform: scale(1);
+                color: var(--text-primary);
+            }
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .header-content-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .user-profile-card {
+                min-width: auto;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .header-stats {
+                justify-content: center;
+            }
+
+            .data-card-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .stat-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .stat-icon-wrapper {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .header-background {
+                padding: 2rem 1.5rem;
+            }
+
+            .avatar-ring {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .data-card-body {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2aUyG0JDfp1Je2vIuAlMDatDomN9n44E",
+            authDomain: "leavepulse-44f05.firebaseapp.com",
+            projectId: "leavepulse-44f05",
+            storageBucket: "leavepulse-44f05.firebasestorage.app",
+            messagingSenderId: "801256309256",
+            appId: "1:801256309256:web:30a6c36477364a9279c7bd"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const firestore = firebase.firestore();
+
+        // Field mapping from Firestore to our leave types
+        const fieldMapping = {
+            'annualLeave': 'Annual',
+            'sickLeave': 'Sick',
+            'casualLeave': 'Casual',
+            'maternityLeave': 'Maternity',
+            'paternityLeave': 'Paternity',
+            'unpaidLeave': 'Unpaid'
+        };
+
+        // Real-time listener for leave assignments changes
+        function setupFirestoreListeners() {
+            console.log("Setting up Firestore listeners for leave assignments...");
+
+            // Listen to the entire leaveAssignments collection
+            firestore.collection("leaveAssignments").onSnapshot((snapshot) => {
+                console.log("Leave assignments collection changed");
+
+                if (!snapshot.empty) {
+                    // Take the first document (assuming all have same leave day values)
+                    const firstDoc = snapshot.docs[0];
+                    const data = firstDoc.data();
+                    console.log("First document data:", data);
+
+                    // Map the data to our leave types
+                    const assignments = {};
+                    Object.keys(fieldMapping).forEach(leaveType => {
+                        const fieldName = fieldMapping[leaveType];
+                        if (data[fieldName] !== undefined) {
+                            assignments[leaveType] = {
+                                assignedDays: data[fieldName]
+                            };
+                        }
+                    });
+
+                    console.log("Mapped assignments:", assignments);
+                    updateCardsDisplay(assignments);
+                }
+            }, (error) => {
+                console.error("Firestore listener error:", error);
+            });
+        }
+
+        function updateCardsDisplay(assignments) {
+            console.log("Updating cards with assignments:", assignments);
+
+            // Update all cards with the new data
+            Object.keys(assignments).forEach(leaveType => {
+                if (assignments[leaveType] && assignments[leaveType].assignedDays !== undefined) {
+                    updateCardDisplay(leaveType, assignments[leaveType].assignedDays);
+                }
+            });
+        }
+
+        function updateCardDisplay(leaveType, days) {
+            const element = document.getElementById(`${leaveType}-days`);
+            if (element) {
+                console.log(`Updating ${leaveType} to ${days}`);
+                element.textContent = days;
+                element.classList.add('text-pulse');
+                setTimeout(() => {
+                    element.classList.remove('text-pulse');
+                }, 1000);
+            } else {
+                console.warn(`Element not found: ${leaveType}-days`);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM loaded, setting up Firestore listeners for leave assignments");
+            setupFirestoreListeners();
+        });
+    </script>
+}

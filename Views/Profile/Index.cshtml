@@ -1,0 +1,831 @@
+﻿@model UserSession
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container-fluid px-4">
+    <!-- Enhanced Header Section -->
+    <div class="premium-header">
+        <div class="header-background">
+            <div class="header-content-wrapper">
+                <div class="header-main">
+                    <div class="header-text">
+                        <div class="welcome-badge">
+                            <i class="fas fa-user-circle me-2"></i>Personal Profile
+                        </div>
+                        <h1 class="page-title">
+                            <span class="title-gradient">@ViewData["Title"]</span>
+                        </h1>
+                        <p class="page-subtitle">Manage your personal information and account details</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-pill">
+                            <i class="fas fa-user-tag"></i>
+                            <span>@Model.Role</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-building"></i>
+                            <span>@Model.Department</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-calendar"></i>
+                            <span>@Model.LoginTime.ToString("MMM dd, yyyy")</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-ring">
+                            <span class="initials">@Model.Initials</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h4>@Model.FirstName @Model.LastName</h4>
+                        <p>@Model.Email</p>
+                        <div class="profile-status">
+                            <div class="status-indicator active"></div>
+                            <span>Currently Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Information Card -->
+    <div class="premium-profile-card">
+        <div class="profile-card-header">
+            <div class="profile-card-title">
+                <i class="fas fa-id-card me-3"></i>
+                <h3>Personal Information</h3>
+            </div>
+            <div class="profile-card-actions">
+                <span class="profile-badge">Employee ID: @Model.UserId</span>
+            </div>
+        </div>
+
+        <div class="profile-card-body">
+            <!-- Information Grid -->
+            <div class="info-grid">
+                <!-- Full Name -->
+                <div class="info-section">
+                    <div class="info-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="info-content">
+                        <label class="info-label">Full Name</label>
+                        <div class="info-value">@Model.FirstName @Model.LastName</div>
+                    </div>
+                </div>
+
+                <!-- Email Address -->
+                <div class="info-section">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content">
+                        <label class="info-label">Email Address</label>
+                        <div class="info-value">@Model.Email</div>
+                    </div>
+                </div>
+
+                <!-- Employee ID -->
+                <div class="info-section">
+                    <div class="info-icon">
+                        <i class="fas fa-id-badge"></i>
+                    </div>
+                    <div class="info-content">
+                        <label class="info-label">Employee ID</label>
+                        <div class="info-value">@Model.UserId</div>
+                    </div>
+                </div>
+
+                <!-- Role -->
+                <div class="info-section">
+                    <div class="info-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="info-content">
+                        <label class="info-label">Role</label>
+                        <div class="info-value">
+                            <span class="role-badge">@Model.Role</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department -->
+                <div class="info-section">
+                    <div class="info-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="info-content">
+                        <label class="info-label">Department</label>
+                        <div class="info-value">
+                            <span class="department-badge">@Model.Department</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Last Login -->
+                <div class="info-section">
+                    <div class="info-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <label class="info-label">Last Login</label>
+                        <div class="info-value">
+                            <span class="login-time">@Model.LoginTime.ToString("MMMM dd, yyyy 'at' h:mm tt")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info Cards -->
+    <div class="row g-4 mt-4">
+        <!-- Account Status -->
+        <div class="col-lg-4">
+            <div class="premium-stat-card account-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">Active</div>
+                        <div class="stat-label">Account Status</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-circle"></i>
+                            <span>Verified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Info -->
+        <div class="col-lg-4">
+            <div class="premium-stat-card department-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@Model.Department</div>
+                        <div class="stat-label">Department</div>
+                        <div class="stat-trend pending">
+                            <i class="fas fa-building"></i>
+                            <span>Team Member</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role Info -->
+        <div class="col-lg-4">
+            <div class="premium-stat-card role-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@Model.Role</div>
+                        <div class="stat-label">System Role</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-star"></i>
+                            <span>Authorized</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Premium Color Variables */
+    :root {
+        --primary: #6366F1;
+        --primary-dark: #4F46E5;
+        --primary-light: #8B5CF6;
+        --secondary: #06B6D4;
+        --success: #10B981;
+        --warning: #F59E0B;
+        --error: #EF4444;
+        --info: #3B82F6;
+        --dark: #1F2937;
+        --light: #F8FAFC;
+        --surface: #FFFFFF;
+        --border: #E5E7EB;
+        --text-primary: #111827;
+        --text-secondary: #6B7280;
+        --text-tertiary: #9CA3AF;
+        /* Gradients */
+        --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+        --gradient-info: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+        --gradient-dark: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+        /* Shadows */
+        --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        min-height: 100vh;
+        line-height: 1.6;
+        color: var(--text-primary);
+    }
+
+    .container-fluid {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    /* Enhanced Header Styles */
+    .premium-header {
+        margin-bottom: 2rem;
+    }
+
+    .header-background {
+        background: var(--gradient-primary);
+        border-radius: 1.5rem;
+        padding: 3rem 2.5rem;
+        position: relative;
+        overflow: hidden;
+        margin: 0 1rem;
+        box-shadow: var(--shadow-xl);
+    }
+
+        .header-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.05)" points="0,1000 1000,0 1000,1000"/></svg>');
+            background-size: cover;
+        }
+
+    .header-content-wrapper {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 3rem;
+        align-items: center;
+    }
+
+    .header-main {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .welcome-badge {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .title-gradient {
+        background: linear-gradient(135deg, #FFFFFF 0%, #E0E7FF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .page-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        line-height: 1.1;
+    }
+
+    .page-subtitle {
+        font-size: 1.25rem;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 500px;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .user-profile-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 280px;
+    }
+
+    .profile-avatar {
+        position: relative;
+    }
+
+    .avatar-ring {
+        width: 5rem;
+        height: 5rem;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        font-weight: 600;
+    }
+
+    .profile-info h4 {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        font-size: 1.25rem;
+    }
+
+    .profile-info p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+        .status-indicator.active {
+            background: #10B981;
+        }
+
+    /* Premium Profile Card */
+    .premium-profile-card {
+        background: var(--surface);
+        border-radius: 1.5rem;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin: 0 1rem;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .profile-card-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--light);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .profile-card-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .profile-card-title h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .profile-card-title i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+    .profile-card-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .profile-badge {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        background: var(--surface);
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border);
+    }
+
+    .profile-card-body {
+        padding: 2rem;
+    }
+
+    /* Information Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-section {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: var(--light);
+        border-radius: 1rem;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+        .info-section:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+    .info-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .info-section:nth-child(1) .info-icon {
+        background: var(--gradient-primary);
+    }
+
+    .info-section:nth-child(2) .info-icon {
+        background: var(--gradient-info);
+    }
+
+    .info-section:nth-child(3) .info-icon {
+        background: var(--gradient-warning);
+    }
+
+    .info-section:nth-child(4) .info-icon {
+        background: var(--gradient-success);
+    }
+
+    .info-section:nth-child(5) .info-icon {
+        background: var(--gradient-error);
+    }
+
+    .info-section:nth-child(6) .info-icon {
+        background: var(--gradient-dark);
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.4;
+    }
+
+    /* Badges */
+    .role-badge, .department-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .role-badge {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .department-badge {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .login-time {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Enhanced Stat Cards */
+    .premium-stat-card {
+        background: var(--surface);
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+        .premium-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+    .stat-glow {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        border-radius: 50%;
+    }
+
+    .premium-stat-card:hover .stat-glow {
+        opacity: 0.1;
+    }
+
+    .stat-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stat-icon-wrapper {
+        width: 4rem;
+        height: 4rem;
+        border-radius: 1rem;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .account-stat .stat-icon-wrapper {
+        background: var(--gradient-success);
+    }
+
+    .department-stat .stat-icon-wrapper {
+        background: var(--gradient-info);
+    }
+
+    .role-stat .stat-icon-wrapper {
+        background: var(--gradient-warning);
+    }
+
+    .stat-details {
+        flex: 1;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+        .stat-trend.up {
+            color: var(--success);
+        }
+
+        .stat-trend.down {
+            color: var(--error);
+        }
+
+        .stat-trend.pending {
+            color: var(--warning);
+        }
+
+        .stat-trend i {
+            font-size: 0.6rem;
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .header-content-wrapper {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .user-profile-card {
+            min-width: auto;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .header-stats {
+            justify-content: center;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card-header {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .profile-card-title {
+            justify-content: center;
+        }
+
+        .info-section {
+            flex-direction: column;
+            text-align: center;
+            align-items: center;
+        }
+
+        .info-content {
+            text-align: center;
+        }
+
+        .premium-profile-card {
+            margin: 0 0.5rem;
+        }
+
+        .header-background {
+            padding: 2rem 1.5rem;
+            margin: 0 0.5rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .page-title {
+            font-size: 1.75rem;
+        }
+
+        .profile-card-body {
+            padding: 1rem;
+        }
+
+        .info-section {
+            padding: 1rem;
+        }
+
+        .stat-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.5rem;
+        }
+
+        .avatar-ring {
+            width: 4rem;
+            height: 4rem;
+            font-size: 1.25rem;
+        }
+    }
+
+    /* Print Styles */
+    @@media print {
+        .premium-header, .premium-stat-card {
+            display: none !important;
+        }
+
+        .premium-profile-card {
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+            page-break-inside: avoid;
+        }
+
+        .info-section {
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+        }
+
+        body {
+            font-size: 12pt;
+            background: white !important;
+            color: black !important;
+        }
+
+        .container-fluid {
+            width: 100%;
+            max-width: none;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any interactive functionality here if needed
+            console.log('Profile page loaded successfully');
+
+            // Example: Add smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+
+        // Print functionality if needed
+        function printProfile() {
+            window.print();
+        }
+    </script>
+}

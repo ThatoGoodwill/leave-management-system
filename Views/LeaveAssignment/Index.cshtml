@@ -1,0 +1,1138 @@
+﻿@model List<FIREBASEASPMVC.Models.EmployeeLeaveAssignment>
+@{
+    ViewData["Title"] = "Assign Leave Days";
+    var policies = ViewBag.Policies as List<FIREBASEASPMVC.Models.LeavePolicy>;
+    var activePolicy = ViewBag.ActivePolicy as FIREBASEASPMVC.Models.LeavePolicy;
+}
+
+<div class="container-fluid px-4">
+    <!-- Premium Header Section -->
+    <div class="premium-header mb-5">
+        <div class="header-background">
+            <div class="header-content-wrapper">
+                <div class="header-main">
+                    <div class="header-text">
+                        <div class="welcome-badge">
+                            <i class="fas fa-calendar-check me-2"></i>Assign Leave Days
+                        </div>
+                        <h1 class="page-title">
+                            <span class="title-gradient">Leave Allocation</span>
+                        </h1>
+                        <p class="page-subtitle">Manage employee leave allocations and policies across your organization</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-pill">
+                            <i class="fas fa-users"></i>
+                            <span>@ViewBag.TotalEmployees Employees</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-check-circle"></i>
+                            <span>@ViewBag.AssignedCount Assigned</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>@ViewBag.Year</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-ring">
+                            <span class="initials">LA</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h4>Leave Allocation</h4>
+                        <p>Policy Management</p>
+                        <div class="profile-status">
+                            <div class="status-indicator active"></div>
+                            <span>@(ViewBag.AssignedCount == ViewBag.TotalEmployees ? "All Assigned" : "Pending Assignments")</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <a asp-controller="LeavePolicy" asp-action="Index" class="btn-profile-action" title="View Leave Policies">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="premium-data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-bolt me-3"></i>
+                        <h3>Quick Actions</h3>
+                    </div>
+                    <div class="data-card-actions">
+                        <a asp-controller="LeavePolicy" asp-action="Index" class="btn-action-primary">
+                            <i class="fas fa-eye me-2"></i>View Leave Policies
+                        </a>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="row g-4">
+                        <!-- Quick Set Card -->
+                        <div class="col-lg-8">
+                            <div class="quick-set-card">
+                                <div class="quick-set-header">
+                                    <h5 class="quick-set-title">
+                                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Set - Apply to All Employees
+                                    </h5>
+                                    <span class="quick-set-badge">Bulk Action</span>
+                                </div>
+                                <form method="post" asp-action="SetAllEmployees" id="quickSetForm">
+                                    <input type="hidden" name="year" value="@ViewBag.Year" />
+                                    <div class="leave-inputs-grid">
+                                        <div class="leave-input-group">
+                                            <label class="leave-input-label">Annual Days</label>
+                                            <input type="number" name="annual" class="leave-input" min="0" max="365" value="21" />
+                                        </div>
+                                        <div class="leave-input-group">
+                                            <label class="leave-input-label">Sick Days</label>
+                                            <input type="number" name="sick" class="leave-input" min="0" max="365" value="14" />
+                                        </div>
+                                        <div class="leave-input-group">
+                                            <label class="leave-input-label">Casual Days</label>
+                                            <input type="number" name="casual" class="leave-input" min="0" max="365" value="7" />
+                                        </div>
+                                        <div class="leave-input-group">
+                                            <label class="leave-input-label">Maternity Days</label>
+                                            <input type="number" name="maternity" class="leave-input" min="0" max="365" value="90" />
+                                        </div>
+                                        <div class="leave-input-group">
+                                            <label class="leave-input-label">Paternity Days</label>
+                                            <input type="number" name="paternity" class="leave-input" min="0" max="365" value="14" />
+                                        </div>
+                                        <div class="leave-input-group">
+                                            <label class="leave-input-label">Unpaid Days</label>
+                                            <input type="number" name="unpaid" class="leave-input" min="0" max="365" value="30" />
+                                        </div>
+                                    </div>
+                                    <div class="quick-set-actions">
+                                        <button type="submit" class="btn-quick-set">
+                                            <i class="fas fa-bolt me-2"></i> Apply to All @ViewBag.TotalEmployees Employees
+                                        </button>
+                                        <div class="quick-set-warning">
+                                            <i class="fas fa-exclamation-triangle me-1"></i> This will overwrite all current assignments
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Policy Application Card -->
+                        <div class="col-lg-4">
+                            <div class="policy-application-card">
+                                <div class="policy-header">
+                                    <h5 class="policy-title">
+                                        <i class="fas fa-file-alt me-2"></i>Apply Policy
+                                    </h5>
+                                </div>
+                                <div class="policy-content">
+                                    @if (policies != null && policies.Any())
+                                    {
+                                        <form method="post" asp-action="ApplyPolicy" class="policy-form">
+                                            <input type="hidden" name="year" value="@ViewBag.Year" />
+                                            <div class="policy-select-group">
+                                                <select name="policyId" class="policy-select" required>
+                                                    <option value="">Select a policy...</option>
+                                                    @foreach (var policy in policies)
+                                                    {
+                                                        <option value="@policy.Id">@policy.PolicyName</option>
+                                                    }
+                                                </select>
+                                                <button type="submit" class="btn-policy-apply">
+                                                    <i class="fas fa-play me-1"></i> Apply
+                                                </button>
+                                            </div>
+                                        </form>
+
+                                        @if (activePolicy != null)
+                                        {
+                                            <form method="post" asp-action="ApplyActivePolicy" class="active-policy-form">
+                                                <input type="hidden" name="year" value="@ViewBag.Year" />
+                                                <button type="submit" class="btn-active-policy">
+                                                    <i class="fas fa-star me-1"></i> Apply Active: @activePolicy.PolicyName
+                                                </button>
+                                            </form>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="no-policies">
+                                            <i class="fas fa-file-alt fa-2x text-muted mb-3"></i>
+                                            <p class="text-muted mb-3">No policies available</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Individual Employee Editing Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="premium-data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-users me-3"></i>
+                        <h3>Individual Employee Editing</h3>
+                    </div>
+                    <div class="data-card-actions">
+                        <button type="button" class="btn-action-outline" onclick="selectAllRows()">
+                            <i class="fas fa-check-square me-1"></i> Select All
+                        </button>
+                        <button type="submit" form="bulkUpdateForm" class="btn-action-primary">
+                            <i class="fas fa-save me-1"></i> Save Selected Changes
+                        </button>
+                    </div>
+                </div>
+                <div class="data-card-body p-0">
+                    <form method="post" asp-action="BulkUpdate" id="bulkUpdateForm">
+                        <input type="hidden" name="year" value="@ViewBag.Year" />
+
+                        <div class="table-responsive">
+                            <table class="table premium-table">
+                                <thead class="premium-table-header">
+                                    <tr>
+                                        <th width="40" class="ps-4">
+                                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" />
+                                        </th>
+                                        <th>Employee Details</th>
+                                        <th>Department</th>
+                                        <th>Annual</th>
+                                        <th>Sick</th>
+                                        <th>Casual</th>
+                                        <th>Maternity</th>
+                                        <th>Paternity</th>
+                                        <th>Unpaid</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.Count; i++)
+                                    {
+                                        var assignment = Model[i];
+                                        var isAssigned = assignment.Annual > 0 || assignment.Sick > 0 || assignment.Casual > 0;
+                                        <tr class="premium-table-row">
+                                            <td class="ps-4">
+                                                <input type="checkbox" name="selectedEmployees" value="@i" class="row-selector" />
+                                            </td>
+                                            <td>
+                                                <div class="employee-info">
+                                                    <div class="employee-avatar">
+                                                        <i class="fas fa-user"></i>
+                                                    </div>
+                                                    <div class="employee-details">
+                                                        <div class="employee-name">@assignment.EmployeeName</div>
+                                                        <input type="hidden" name="[@i].Id" value="@assignment.Id" />
+                                                        <input type="hidden" name="[@i].EmployeeId" value="@assignment.EmployeeId" />
+                                                        <input type="hidden" name="[@i].EmployeeName" value="@assignment.EmployeeName" />
+                                                        <input type="hidden" name="[@i].Department" value="@assignment.Department" />
+                                                        <input type="hidden" name="[@i].Year" value="@ViewBag.Year" />
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="department-tag">@assignment.Department</span>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="[@i].Annual" value="@assignment.Annual"
+                                                       class="leave-day-input" min="0" max="365"
+                                                       onchange="markRowChanged(this)" />
+                                            </td>
+                                            <td>
+                                                <input type="number" name="[@i].Sick" value="@assignment.Sick"
+                                                       class="leave-day-input" min="0" max="365"
+                                                       onchange="markRowChanged(this)" />
+                                            </td>
+                                            <td>
+                                                <input type="number" name="[@i].Casual" value="@assignment.Casual"
+                                                       class="leave-day-input" min="0" max="365"
+                                                       onchange="markRowChanged(this)" />
+                                            </td>
+                                            <td>
+                                                <input type="number" name="[@i].Maternity" value="@assignment.Maternity"
+                                                       class="leave-day-input" min="0" max="365"
+                                                       onchange="markRowChanged(this)" />
+                                            </td>
+                                            <td>
+                                                <input type="number" name="[@i].Paternity" value="@assignment.Paternity"
+                                                       class="leave-day-input" min="0" max="365"
+                                                       onchange="markRowChanged(this)" />
+                                            </td>
+                                            <td>
+                                                <input type="number" name="[@i].Unpaid" value="@assignment.Unpaid"
+                                                       class="leave-day-input" min="0" max="365"
+                                                       onchange="markRowChanged(this)" />
+                                            </td>
+                                            <td class="text-center">
+                                                @if (isAssigned)
+                                                {
+                                                    <span class="status-badge assigned">
+                                                        <i class="fas fa-check me-1"></i>Assigned
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="status-badge pending">
+                                                        <i class="fas fa-clock me-1"></i>Pending
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Premium Design System */
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #8B5CF6;
+            --secondary: #06B6D4;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            /* Premium Gradients */
+            --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --gradient-info: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            --gradient-secondary: linear-gradient(135deg, #06B6D4 0%, #0891B2 100%);
+            /* Enhanced Shadows */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .container-fluid {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Premium Header Styles */
+        .premium-header {
+            margin-bottom: 2rem;
+        }
+
+        .header-background {
+            background: var(--gradient-primary);
+            border-radius: 1.5rem;
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+            margin: 0 1rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+            .header-background::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.05)" points="0,1000 1000,0 1000,1000"/></svg>');
+                background-size: cover;
+            }
+
+        .header-content-wrapper {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #E0E7FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 500px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 280px;
+        }
+
+        .profile-avatar {
+            position: relative;
+        }
+
+        .avatar-ring {
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        .profile-info h4 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+            .status-indicator.active {
+                background: #10B981;
+            }
+
+        .profile-actions {
+            margin-left: auto;
+        }
+
+        .btn-profile-action {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .btn-profile-action:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Premium Data Cards */
+        .premium-data-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .data-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .data-card-title h3 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+            }
+
+            .data-card-title i {
+                color: var(--primary);
+                font-size: 1.5rem;
+            }
+
+        .data-card-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn-action-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+            .btn-action-primary:hover {
+                background: var(--primary-dark);
+                color: white;
+                text-decoration: none;
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+        .btn-action-outline {
+            background: transparent;
+            color: var(--primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+        }
+
+            .btn-action-outline:hover {
+                background: var(--primary);
+                color: white;
+                text-decoration: none;
+                transform: translateY(-2px);
+            }
+
+        .data-card-body {
+            padding: 2rem;
+        }
+
+        /* Quick Set Card Styles */
+        .quick-set-card {
+            background: var(--surface);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .quick-set-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quick-set-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .quick-set-badge {
+            background: var(--warning);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .leave-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .leave-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .leave-input-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .leave-input {
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .leave-input:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                outline: none;
+            }
+
+        .quick-set-actions {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-quick-set {
+            background: var(--warning);
+            color: white;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .btn-quick-set:hover {
+                background: #D97706;
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+        .quick-set-warning {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Policy Application Card */
+        .policy-application-card {
+            background: var(--surface);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .policy-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+        }
+
+        .policy-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .policy-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            height: calc(100% - 80px);
+        }
+
+        .policy-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .policy-select-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .policy-select {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+
+            .policy-select:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                outline: none;
+            }
+
+        .btn-policy-apply {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .btn-policy-apply:hover {
+                background: var(--primary-dark);
+                transform: translateY(-2px);
+            }
+
+        .active-policy-form {
+            margin-top: auto;
+        }
+
+        .btn-active-policy {
+            background: var(--info);
+            color: white;
+            padding: 0.875rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+
+            .btn-active-policy:hover {
+                background: #1D4ED8;
+                transform: translateY(-2px);
+            }
+
+        .no-policies {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Premium Table Styles */
+        .premium-table {
+            margin: 0;
+            border: none;
+            width: 100%;
+        }
+
+            .premium-table thead th {
+                background: var(--light);
+                border: none;
+                padding: 1.25rem 1.5rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .premium-table tbody td {
+                padding: 1rem 1.5rem;
+                border-bottom: 1px solid var(--border);
+                vertical-align: middle;
+            }
+
+            .premium-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+        .premium-table-row {
+            transition: all 0.3s ease;
+        }
+
+            .premium-table-row:hover {
+                background: var(--light);
+            }
+
+            .premium-table-row.changed {
+                background: #e3f2fd;
+            }
+
+        /* Employee Info */
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .employee-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .employee-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Department Tag */
+        .department-tag {
+            background: var(--light);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+        }
+
+        /* Leave Day Input */
+        .leave-day-input {
+            width: 80px;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .leave-day-input:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                outline: none;
+            }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+            .status-badge.assigned {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+            .status-badge.pending {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+        /* Checkbox Styling */
+        input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 0.375rem;
+            border: 2px solid var(--border);
+            cursor: pointer;
+        }
+
+            input[type="checkbox"]:checked {
+                background-color: var(--primary);
+                border-color: var(--primary);
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .header-content-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .user-profile-card {
+                min-width: auto;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .header-stats {
+                justify-content: center;
+            }
+
+            .data-card-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .leave-inputs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-set-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .policy-select-group {
+                flex-direction: column;
+            }
+
+            .premium-table {
+                font-size: 0.875rem;
+            }
+
+                .premium-table thead {
+                    display: none;
+                }
+
+                .premium-table tbody tr {
+                    display: block;
+                    margin-bottom: 1rem;
+                    border: 1px solid var(--border);
+                    border-radius: 1rem;
+                    padding: 1rem;
+                }
+
+                .premium-table tbody td {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 0.75rem 0;
+                    border: none;
+                }
+
+                    .premium-table tbody td::before {
+                        content: attr(data-label);
+                        font-weight: 600;
+                        color: var(--text-secondary);
+                        text-transform: uppercase;
+                        font-size: 0.75rem;
+                    }
+
+            .employee-info {
+                justify-content: space-between;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .header-background {
+                padding: 2rem 1.5rem;
+            }
+
+            .avatar-ring {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .data-card-body {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Year selector
+        document.getElementById('yearSelect')?.addEventListener('change', function() {
+            const year = this.value;
+            window.location.href = `?year=${year}`;
+        });
+
+        // Row selection functionality
+        function toggleSelectAll(checkbox) {
+            const rowCheckboxes = document.querySelectorAll('.row-selector');
+            rowCheckboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+            });
+        }
+
+        function selectAllRows() {
+            const rowCheckboxes = document.querySelectorAll('.row-selector');
+            rowCheckboxes.forEach(cb => {
+                cb.checked = true;
+            });
+            document.getElementById('selectAll').checked = true;
+        }
+
+        function markRowChanged(input) {
+            const row = input.closest('tr');
+            row.classList.add('changed');
+            const checkbox = row.querySelector('.row-selector');
+            if (checkbox) {
+                checkbox.checked = true;
+            }
+        }
+
+        // Quick set form confirmation
+        document.getElementById('quickSetForm')?.addEventListener('submit', function(e) {
+            if (!confirm('This will overwrite leave days for ALL employees. Are you sure?')) {
+                e.preventDefault();
+            }
+        });
+
+        // Bulk update form - only submit selected rows
+        document.getElementById('bulkUpdateForm')?.addEventListener('submit', function(e) {
+            const selectedCheckboxes = document.querySelectorAll('.row-selector:checked');
+            if (selectedCheckboxes.length === 0) {
+                alert('Please select at least one employee to update.');
+                e.preventDefault();
+                return;
+            }
+
+            // Disable unchecked rows so they won't be submitted
+            const allCheckboxes = document.querySelectorAll('.row-selector');
+            allCheckboxes.forEach(cb => {
+                if (!cb.checked) {
+                    const index = cb.value;
+                    const inputs = document.querySelectorAll(`input[name='[${index}].Annual'],
+                                                             input[name='[${index}].Sick'],
+                                                             input[name='[${index}].Casual'],
+                                                             input[name='[${index}].Maternity'],
+                                                             input[name='[${index}].Paternity'],
+                                                             input[name='[${index}].Unpaid']`);
+                    inputs.forEach(input => input.disabled = true);
+                }
+            });
+        });
+    </script>
+}

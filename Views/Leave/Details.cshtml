@@ -1,0 +1,1337 @@
+﻿@model LeaveRequest
+@{
+    ViewData["Title"] = "Leave Request Details";
+}
+
+<div class="container-fluid px-4">
+    <!-- Premium Header Section -->
+    <div class="premium-header">
+        <div class="header-background">
+            <div class="header-content-wrapper">
+                <div class="header-main">
+                    <div class="header-text">
+                        <div class="welcome-badge">
+                            <i class="fas fa-file-alt me-2"></i>Leave Request Details
+                        </div>
+                        <h1 class="page-title">
+                            <span class="title-gradient">Request Information</span>
+                        </h1>
+                        <p class="page-subtitle">Complete details and approval workflow for this leave request</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-pill">
+                            <i class="fas fa-calendar"></i>
+                            <span>@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-user"></i>
+                            <span>@Model.EmployeeName</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-building"></i>
+                            <span>@Model.Department</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-ring">
+                            <span class="initials">@GetInitials(Model.EmployeeName)</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h4>@Model.EmployeeName</h4>
+                        <p>@Model.EmployeeId</p>
+                        <div class="profile-status">
+                            <div class="status-indicator @(Model.Status == "approved" ? "active" : Model.Status == "pending" ? "pending" : "inactive")"></div>
+                            <span>@Model.Status.ToUpper()</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <a asp-action="Index" class="btn-profile-action">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row g-4 mb-5">
+        <!-- Left Sidebar - Request Details -->
+        <div class="col-lg-8">
+            <!-- Leave Details Card -->
+            <div class="premium-data-card mb-4">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-info-circle me-3"></i>
+                        <h3>Request Information</h3>
+                    </div>
+                    <div class="data-card-actions">
+                        <span class="status-badge @Model.Status.ToLower()">@Model.Status</span>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="detail-grid">
+                        <div class="detail-row">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Employee Name</label>
+                                    <span>@Model.EmployeeName</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-id-card"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Employee ID</label>
+                                    <span>@Model.EmployeeId</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Department</label>
+                                    <span>@Model.Department</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-tag"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Leave Type</label>
+                                    <span class="leave-type-badge">@Model.LeaveType</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-day"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Start Date</label>
+                                    <span>@Model.StartDate.ToString("MMMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-week"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>End Date</label>
+                                    <span>@Model.EndDate.ToString("MMMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Total Days</label>
+                                    <span class="days-badge">@Model.TotalDays days</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label>Status</label>
+                                    <span class="status-display @Model.Status.ToLower()">@Model.Status</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.Reason))
+                        {
+                            <div class="detail-row-full">
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-comment"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label>Reason for Leave</label>
+                                        <p class="reason-text">@Model.Reason</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.HasAttachment)
+                        {
+                            <div class="detail-row-full">
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-paperclip"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label>Attachment</label>
+                                        <div class="attachment-action">
+                                            <a asp-action="Download" asp-route-id="@Model.Id" class="btn-download">
+                                                <i class="fas fa-download me-2"></i>Download Attachment
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval History Card -->
+            <div class="premium-data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-clipboard-check me-3"></i>
+                        <h3>Approval History</h3>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="approval-grid">
+                        <div class="approval-item">
+                            <div class="approval-header">
+                                <div class="approval-role">
+                                    <i class="fas fa-user-shield"></i>
+                                    <span>Supervisor Approval</span>
+                                </div>
+                                <div class="approval-status @Model.SupervisorApproval?.ToLower()">
+                                    @Model.SupervisorApproval
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.SupervisorComments))
+                            {
+                                <div class="approval-comments">
+                                    <i class="fas fa-comment-dots"></i>
+                                    <span>@Model.SupervisorComments</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="approval-item">
+                            <div class="approval-header">
+                                <div class="approval-role">
+                                    <i class="fas fa-user-tie"></i>
+                                    <span>HOD Approval</span>
+                                </div>
+                                <div class="approval-status @Model.HODApproval?.ToLower()">
+                                    @Model.HODApproval
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.HODComments))
+                            {
+                                <div class="approval-comments">
+                                    <i class="fas fa-comment-dots"></i>
+                                    <span>@Model.HODComments</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar - Actions & Timeline -->
+        <div class="col-lg-4">
+            <!-- Actions Card -->
+            <div class="premium-data-card mb-4">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-cog me-3"></i>
+                        <h3>Actions</h3>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="action-buttons-grid">
+                        @if (Model.CanApprove)
+                        {
+                            <button type="button" class="action-btn success"
+                                    data-bs-toggle="modal" data-bs-target="#approveModal"
+                                    data-leave-id="@Model.Id" data-leave-employee="@Model.EmployeeName">
+                                <i class="fas fa-check me-2"></i>Approve Leave
+                            </button>
+                        }
+
+                        @if (Model.CanReject)
+                        {
+                            <button type="button" class="action-btn danger"
+                                    data-bs-toggle="modal" data-bs-target="#rejectModal"
+                                    data-leave-id="@Model.Id" data-leave-employee="@Model.EmployeeName">
+                                <i class="fas fa-times me-2"></i>Reject Leave
+                            </button>
+                        }
+
+                        <a asp-action="Index" class="action-btn outline">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline Card -->
+            <div class="premium-data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-clock me-3"></i>
+                        <h3>Request Timeline</h3>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="premium-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker primary"></div>
+                            <div class="timeline-content">
+                                <h6>Request Created</h6>
+                                <p>@DateTime.Now.ToString("MMM dd, yyyy 'at' hh:mm tt")</p>
+                            </div>
+                        </div>
+                        @if (Model.Status == "approved" || Model.Status == "rejected")
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker @(Model.Status == "approved" ? "success" : "danger")"></div>
+                                <div class="timeline-content">
+                                    <h6>Request @Model.Status</h6>
+                                    <p>@DateTime.Now.ToString("MMM dd, yyyy 'at' hh:mm tt")</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content premium-modal">
+            <div class="modal-header success">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>Approve Leave Request
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Approve" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="approveLeaveId">
+                    <input type="hidden" name="role" value="supervisor">
+
+                    <div class="modal-message">
+                        <i class="fas fa-question-circle"></i>
+                        <p>Are you sure you want to approve the leave request for <strong id="approveEmployeeName"></strong>?</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="approveComments" class="form-label">Comments (Optional)</label>
+                        <textarea class="form-control premium-textarea" id="approveComments" name="comments" rows="3" placeholder="Add approval comments..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-modal success">
+                        <i class="fas fa-check me-2"></i> Approve Leave
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content premium-modal">
+            <div class="modal-header danger">
+                <h5 class="modal-title">
+                    <i class="fas fa-times-circle me-2"></i>Reject Leave Request
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Reject" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="rejectLeaveId">
+                    <input type="hidden" name="role" value="supervisor">
+
+                    <div class="modal-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Are you sure you want to reject the leave request for <strong id="rejectEmployeeName"></strong>?</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rejectComments" class="form-label">Rejection Reason *</label>
+                        <textarea class="form-control premium-textarea" id="rejectComments" name="comments" rows="3" placeholder="Specify reason for rejection..." required></textarea>
+                        <div class="form-text">Rejection reason is required.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-modal danger">
+                        <i class="fas fa-times me-2"></i> Reject Leave
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Premium Design System */
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #8B5CF6;
+            --secondary: #06B6D4;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            /* Premium Gradients */
+            --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --gradient-info: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            --gradient-dark: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            /* Enhanced Shadows */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .container-fluid {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Premium Header Styles */
+        .premium-header {
+            margin-bottom: 2rem;
+        }
+
+        .header-background {
+            background: var(--gradient-primary);
+            border-radius: 1.5rem;
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+            margin: 0 1rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+            .header-background::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.05)" points="0,1000 1000,0 1000,1000"/></svg>');
+                background-size: cover;
+            }
+
+        .header-content-wrapper {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #E0E7FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 500px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 280px;
+        }
+
+        .profile-avatar {
+            position: relative;
+        }
+
+        .avatar-ring {
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        .profile-info h4 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+            .status-indicator.active {
+                background: #10B981;
+            }
+
+            .status-indicator.pending {
+                background: #F59E0B;
+            }
+
+            .status-indicator.inactive {
+                background: #EF4444;
+            }
+
+        .profile-actions {
+            margin-left: auto;
+        }
+
+        .btn-profile-action {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .btn-profile-action:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Premium Data Cards */
+        .premium-data-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .data-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .data-card-title h3 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+            }
+
+            .data-card-title i {
+                color: var(--primary);
+                font-size: 1.5rem;
+            }
+
+        .data-card-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+            .status-badge.approved {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+            .status-badge.pending {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+            .status-badge.rejected {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--error);
+                border: 1px solid rgba(239, 68, 68, 0.2);
+            }
+
+        .data-card-body {
+            padding: 2rem;
+        }
+
+        /* Detail Grid Styles */
+        .detail-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .detail-row-full {
+            grid-column: 1 / -1;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .detail-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .detail-content {
+            flex: 1;
+        }
+
+            .detail-content label {
+                display: block;
+                font-size: 0.875rem;
+                color: var(--text-secondary);
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .detail-content span {
+                display: block;
+                font-size: 1rem;
+                color: var(--text-primary);
+                font-weight: 500;
+            }
+
+        .leave-type-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .days-badge {
+            display: inline-block;
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+
+        .status-display {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+            .status-display.approved {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+            .status-display.pending {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+            .status-display.rejected {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--error);
+                border: 1px solid rgba(239, 68, 68, 0.2);
+            }
+
+        .reason-text {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .attachment-action {
+            margin-top: 0.5rem;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-download:hover {
+                background: var(--primary-dark);
+                color: white;
+                text-decoration: none;
+                transform: translateY(-2px);
+            }
+
+        /* Approval Grid Styles */
+        .approval-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .approval-item {
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .approval-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .approval-role {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+            .approval-role i {
+                color: var(--primary);
+                font-size: 1.25rem;
+            }
+
+        .approval-status {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+            .approval-status.approved {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+            .approval-status.pending {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+            .approval-status.rejected {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--error);
+                border: 1px solid rgba(239, 68, 68, 0.2);
+            }
+
+        .approval-comments {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--surface);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+            .approval-comments i {
+                color: var(--text-tertiary);
+                margin-top: 0.125rem;
+                flex-shrink: 0;
+            }
+
+            .approval-comments span {
+                color: var(--text-primary);
+                line-height: 1.5;
+            }
+
+        /* Action Buttons Grid */
+        .action-buttons-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+
+            .action-btn.success {
+                background: var(--success);
+                color: white;
+            }
+
+                .action-btn.success:hover {
+                    background: #059669;
+                    transform: translateY(-2px);
+                    color: white;
+                    text-decoration: none;
+                }
+
+            .action-btn.danger {
+                background: var(--error);
+                color: white;
+            }
+
+                .action-btn.danger:hover {
+                    background: #DC2626;
+                    transform: translateY(-2px);
+                    color: white;
+                    text-decoration: none;
+                }
+
+            .action-btn.outline {
+                background: transparent;
+                color: var(--text-secondary);
+                border: 2px solid var(--border);
+            }
+
+                .action-btn.outline:hover {
+                    background: var(--light);
+                    border-color: var(--text-tertiary);
+                    transform: translateY(-2px);
+                    color: var(--text-primary);
+                    text-decoration: none;
+                }
+
+        /* Premium Timeline */
+        .premium-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+            .premium-timeline::before {
+                content: '';
+                position: absolute;
+                left: 1rem;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                background: var(--border);
+            }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+            .timeline-item:last-child {
+                margin-bottom: 0;
+            }
+
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            border: 3px solid var(--surface);
+            z-index: 2;
+        }
+
+            .timeline-marker.primary {
+                background: var(--primary);
+            }
+
+            .timeline-marker.success {
+                background: var(--success);
+            }
+
+            .timeline-marker.danger {
+                background: var(--error);
+            }
+
+        .timeline-content {
+            padding-bottom: 1rem;
+        }
+
+            .timeline-content h6 {
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 0.25rem;
+            }
+
+            .timeline-content p {
+                font-size: 0.875rem;
+                color: var(--text-secondary);
+                margin: 0;
+            }
+
+        /* Premium Modal Styles */
+        .premium-modal {
+            border-radius: 1.5rem;
+            border: none;
+            box-shadow: var(--shadow-2xl);
+        }
+
+            .premium-modal .modal-header {
+                border-radius: 1.5rem 1.5rem 0 0;
+                padding: 1.5rem 2rem;
+                border: none;
+            }
+
+                .premium-modal .modal-header.success {
+                    background: var(--gradient-success);
+                    color: white;
+                }
+
+                .premium-modal .modal-header.danger {
+                    background: var(--gradient-error);
+                    color: white;
+                }
+
+                .premium-modal .modal-header .modal-title {
+                    font-weight: 700;
+                    display: flex;
+                    align-items: center;
+                }
+
+        .modal-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 1rem;
+        }
+
+            .modal-message i {
+                font-size: 1.5rem;
+                color: var(--warning);
+                flex-shrink: 0;
+                margin-top: 0.125rem;
+            }
+
+            .modal-message p {
+                margin: 0;
+                color: var(--text-primary);
+            }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .premium-textarea {
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+
+            .premium-textarea:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            }
+
+        .form-text {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .premium-modal .modal-footer {
+            border-radius: 0 0 1.5rem 1.5rem;
+            padding: 1.5rem 2rem;
+            border: none;
+            background: var(--light);
+        }
+
+        .btn-modal {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+            .btn-modal.success {
+                background: var(--success);
+                color: white;
+            }
+
+                .btn-modal.success:hover {
+                    background: #059669;
+                    transform: translateY(-2px);
+                }
+
+            .btn-modal.danger {
+                background: var(--error);
+                color: white;
+            }
+
+                .btn-modal.danger:hover {
+                    background: #DC2626;
+                    transform: translateY(-2px);
+                }
+
+            .btn-modal.secondary {
+                background: var(--text-tertiary);
+                color: white;
+            }
+
+                .btn-modal.secondary:hover {
+                    background: #6B7280;
+                    transform: translateY(-2px);
+                }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .header-content-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .user-profile-card {
+                min-width: auto;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .header-stats {
+                justify-content: center;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+            }
+
+            .approval-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .action-buttons-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .header-background {
+                padding: 2rem 1.5rem;
+            }
+
+            .avatar-ring {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .data-card-body {
+                padding: 1.5rem;
+            }
+
+            .detail-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .detail-icon {
+                align-self: center;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Modal functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Approve Modal
+            var approveModal = document.getElementById('approveModal');
+            approveModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                var leaveId = button.getAttribute('data-leave-id');
+                var employeeName = button.getAttribute('data-leave-employee');
+
+                document.getElementById('approveLeaveId').value = leaveId;
+                document.getElementById('approveEmployeeName').textContent = employeeName;
+            });
+
+            // Reject Modal
+            var rejectModal = document.getElementById('rejectModal');
+            rejectModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                var leaveId = button.getAttribute('data-leave-id');
+                var employeeName = button.getAttribute('data-leave-employee');
+
+                document.getElementById('rejectLeaveId').value = leaveId;
+                document.getElementById('rejectEmployeeName').textContent = employeeName;
+            });
+
+            // Form validation for reject modal
+            document.getElementById('rejectModal').addEventListener('shown.bs.modal', function () {
+                var form = this.querySelector('form');
+                var textarea = this.querySelector('#rejectComments');
+                var submitButton = this.querySelector('button[type="submit"]');
+
+                form.addEventListener('submit', function(e) {
+                    if (!textarea.value.trim()) {
+                        e.preventDefault();
+                        textarea.classList.add('is-invalid');
+                        textarea.focus();
+                    }
+                });
+
+                textarea.addEventListener('input', function() {
+                    if (this.value.trim()) {
+                        this.classList.remove('is-invalid');
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+@functions {
+    public string GetStatusBadgeClass(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "approved" => "bg-success",
+            "rejected" => "bg-danger",
+            "pending" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+
+    public string GetApprovalBadgeClass(string approvalStatus)
+    {
+        return approvalStatus?.ToLower() switch
+        {
+            "approved" => "bg-success",
+            "rejected" => "bg-danger",
+            "pending" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+
+    public string GetInitials(string fullName)
+    {
+        if (string.IsNullOrEmpty(fullName))
+            return "??";
+
+        var names = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length >= 2)
+            return $"{names[0][0]}{names[1][0]}".ToUpper();
+        else if (names.Length == 1)
+            return names[0].Length >= 2 ? names[0].Substring(0, 2).ToUpper() : names[0].ToUpper();
+        else
+            return "??";
+    }
+}

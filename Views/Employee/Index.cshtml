@@ -1,0 +1,1165 @@
+﻿@model IEnumerable<FIREBASEASPMVC.Models.Employee>
+@{
+    ViewData["Title"] = "Employee Management";
+}
+
+<div class="container-fluid px-4">
+    <!-- Premium Header Section -->
+    <div class="premium-header mb-5">
+        <div class="header-background">
+            <div class="header-content-wrapper">
+                <div class="header-main">
+                    <div class="header-text">
+                        <div class="welcome-badge">
+                            <i class="fas fa-users me-2"></i>Employee Management
+                        </div>
+                        <h1 class="page-title">
+                            <span class="title-gradient">Team Overview</span>
+                        </h1>
+                        <p class="page-subtitle">Manage and monitor all employees in your organization</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-pill">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-user-tie"></i>
+                            <span>@Model.Count(x => x.Role == "Supervisor") Supervisors</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-user-graduate"></i>
+                            <span>@Model.Count(x => x.Role == "HOD") HODs</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-ring">
+                            <span class="initials">TM</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h4>Team Management</h4>
+                        <p>Employee Directory</p>
+                        <div class="profile-status">
+                            <div class="status-indicator active"></div>
+                            <span>@Model.Count() Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards Grid -->
+    <div class="row g-4 mb-5">
+        <!-- Total Employees Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card primary-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@Model.Count()</div>
+                        <div class="stat-label">Total Employees</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-chart-line"></i>
+                            <span>All Departments</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supervisors Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card success-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@Model.Count(x => x.Role == "Supervisor")</div>
+                        <div class="stat-label">Supervisors</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-users-cog"></i>
+                            <span>Team Leaders</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HODs Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card warning-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@Model.Count(x => x.Role == "HOD")</div>
+                        <div class="stat-label">HODs</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-building"></i>
+                            <span>Department Heads</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HR & Admin Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card info-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@Model.Count(x => x.Role == "HR" || x.Role == "Admin")</div>
+                        <div class="stat-label">HR & Admin</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-cogs"></i>
+                            <span>System Management</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h5>Debug Information:</h5>
+                <p>Total Employees: @Model.Count()</p>
+                <p>
+                    Sample IDs:
+                    @foreach (var emp in Model.Take(3))
+                    {
+                        <span class="badge bg-secondary">Firestore ID: @emp.Id | EmployeeID: @emp.EmployeeID</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row">
+        <div class="col-12">
+            <!-- Employee Table Card -->
+            <div class="premium-data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-users me-3"></i>
+                        <h3>Employee Directory</h3>
+                    </div>
+                    <div class="data-card-actions">
+                        <a href="@Url.Action("Create", "Employee")" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Employee
+                        </a>
+                        <span class="employee-count-badge">@Model.Count() Employees</span>
+                    </div>
+                </div>
+                <div class="data-card-body p-0">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table premium-table table-hover mb-0">
+                                <thead class="premium-table-header">
+                                    <tr>
+                                        <th class="ps-4">Employee Details</th>
+                                        <th>Contact Information</th>
+                                        <th>Role</th>
+                                        <th>Department</th>
+                                        <th>Join Date</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr class="premium-table-row">
+                                            <td class="ps-4">
+                                                <div class="employee-avatar-container">
+                                                    <div class="employee-avatar @GetRoleColor(item.Role)">
+                                                        <span class="avatar-initials">
+                                                            @(!string.IsNullOrEmpty(item.FirstName) && !string.IsNullOrEmpty(item.LastName)
+                                                                                                                ? $"{item.FirstName[0]}{item.LastName[0]}"
+                                                                                                                : "U")
+                                                </span>
+                                            </div>
+                                            <div class="employee-info">
+                                                <div class="employee-name">@item.FirstName @item.LastName</div>
+                                                <div class="employee-id">ID: @item.EmployeeID</div>
+                                                <small class="text-muted">Firestore: @item.Id.Substring(0, 8)...</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="contact-info">
+                                            <div class="email-address">@item.EmailAddress</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="role-badge @GetRoleBadgeClass(item.Role)">
+                                            <i class="@GetRoleIcon(item.Role) me-1"></i>
+                                            @item.Role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="department-tag">@item.Department</span>
+                                    </td>
+                                    <td>
+                                        <div class="join-date">
+                                            @item.CreatedAt?.ToString("MMM dd, yyyy") ?? "Not set"
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="status-badge active">
+                                            <i class="fas fa-circle me-1"></i>
+                                            Active
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <!-- FIXED: Using Firestore Id instead of EmployeeID -->
+                                            <a href="@Url.Action("Details", "Employee", new { id = item.Id })" class="btn-action view" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="@Url.Action("Edit", "Employee", new { id = item.Id })" class="btn-action edit" title="Edit Employee">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="@Url.Action("Delete", "Employee", new { id = item.Id })" class="btn-action delete" title="Delete Employee">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3>No Employees Found</h3>
+                            <p>There are no employees in the system at the moment.</p>
+                            <a href="@Url.Action("Create", "Employee")" class="btn btn-primary mt-3">
+                                <i class="fas fa-plus me-2"></i>Add First Employee
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Premium Design System */
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #8B5CF6;
+            --secondary: #06B6D4;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            /* Premium Gradients */
+            --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --gradient-info: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            --gradient-dark: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            /* Enhanced Shadows */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .container-fluid {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Premium Header Styles */
+        .premium-header {
+            margin-bottom: 2rem;
+        }
+
+        .header-background {
+            background: var(--gradient-primary);
+            border-radius: 1.5rem;
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+            margin: 0 1rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+            .header-background::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.05)" points="0,1000 1000,0 1000,1000"/></svg>');
+                background-size: cover;
+            }
+
+        .header-content-wrapper {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #E0E7FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 500px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 280px;
+        }
+
+        .profile-avatar {
+            position: relative;
+        }
+
+        .avatar-ring {
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        .profile-info h4 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+            .status-indicator.active {
+                background: #10B981;
+            }
+
+        /* Premium Stat Cards */
+        .premium-stat-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+            .premium-stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-xl);
+            }
+
+        .stat-glow {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .premium-stat-card:hover .stat-glow {
+            opacity: 0.1;
+        }
+
+        .stat-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon-wrapper {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 1rem;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .primary-stat .stat-icon-wrapper {
+            background: var(--gradient-primary);
+        }
+
+        .success-stat .stat-icon-wrapper {
+            background: var(--gradient-success);
+        }
+
+        .warning-stat .stat-icon-wrapper {
+            background: var(--gradient-warning);
+        }
+
+        .info-stat .stat-icon-wrapper {
+            background: var(--gradient-info);
+        }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+            .stat-trend.up {
+                color: var(--success);
+            }
+
+            .stat-trend i {
+                font-size: 0.6rem;
+            }
+
+        /* Premium Data Cards */
+        .premium-data-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .data-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .data-card-title h3 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+            }
+
+            .data-card-title i {
+                color: var(--primary);
+                font-size: 1.5rem;
+            }
+
+        .data-card-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .employee-count-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .data-card-body {
+            padding: 0;
+        }
+
+        /* Premium Table Styles */
+        .premium-table {
+            margin: 0;
+            border: none;
+        }
+
+            .premium-table thead th {
+                background: var(--light);
+                border: none;
+                padding: 1.25rem 1.5rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .premium-table tbody td {
+                padding: 1.25rem 1.5rem;
+                border-bottom: 1px solid var(--border);
+                vertical-align: middle;
+            }
+
+            .premium-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+        .premium-table-row {
+            transition: all 0.3s ease;
+        }
+
+            .premium-table-row:hover {
+                background: var(--light);
+                transform: translateY(-1px);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            }
+
+        /* Employee Avatar */
+        .employee-avatar-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .employee-avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+            .employee-avatar.primary {
+                background: var(--gradient-primary);
+            }
+
+            .employee-avatar.success {
+                background: var(--gradient-success);
+            }
+
+            .employee-avatar.warning {
+                background: var(--gradient-warning);
+            }
+
+            .employee-avatar.error {
+                background: var(--gradient-error);
+            }
+
+            .employee-avatar.info {
+                background: var(--gradient-info);
+            }
+
+        .employee-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .employee-id {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Contact Info */
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .email-address {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Role Badges */
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+            .role-badge.admin {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--error);
+                border: 1px solid rgba(239, 68, 68, 0.2);
+            }
+
+            .role-badge.hod {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+            .role-badge.supervisor {
+                background: rgba(59, 130, 246, 0.1);
+                color: var(--info);
+                border: 1px solid rgba(59, 130, 246, 0.2);
+            }
+
+            .role-badge.hr {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+            .role-badge.employee {
+                background: rgba(107, 114, 128, 0.1);
+                color: var(--text-secondary);
+                border: 1px solid rgba(107, 114, 128, 0.2);
+            }
+
+        /* Department Tag */
+        .department-tag {
+            background: var(--light);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+        }
+
+        /* Join Date */
+        .join-date {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+            .status-badge.active {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+        /* Action Buttons - FIXED FOR NAVIGATION */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .btn-action {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.875rem;
+            text-decoration: none;
+            /* Ensure links are clickable */
+            position: relative;
+            z-index: 1;
+        }
+
+            .btn-action.view {
+                background: rgba(59, 130, 246, 0.1);
+                color: var(--info);
+                border: 1px solid rgba(59, 130, 246, 0.2);
+            }
+
+                .btn-action.view:hover {
+                    background: var(--info);
+                    color: white;
+                    transform: translateY(-2px);
+                    text-decoration: none;
+                }
+
+            .btn-action.edit {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+                .btn-action.edit:hover {
+                    background: var(--warning);
+                    color: white;
+                    transform: translateY(-2px);
+                    text-decoration: none;
+                }
+
+            .btn-action.delete {
+                background: rgba(239, 68, 68, 0.1);
+                color: var(--error);
+                border: 1px solid rgba(239, 68, 68, 0.2);
+            }
+
+                .btn-action.delete:hover {
+                    background: var(--error);
+                    color: white;
+                    transform: translateY(-2px);
+                    text-decoration: none;
+                }
+
+            /* Make sure the entire button area is clickable */
+            .btn-action::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: -1;
+            }
+
+        /* Empty State */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: var(--text-tertiary);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: var(--text-tertiary);
+            margin-bottom: 0;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-lg);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Alert Styles */
+        .alert {
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--info);
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .header-content-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .user-profile-card {
+                min-width: auto;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .header-stats {
+                justify-content: center;
+            }
+
+            .premium-table {
+                font-size: 0.875rem;
+            }
+
+                .premium-table thead {
+                    display: none;
+                }
+
+                .premium-table tbody tr {
+                    display: block;
+                    margin-bottom: 1rem;
+                    border: 1px solid var(--border);
+                    border-radius: 1rem;
+                    padding: 1rem;
+                }
+
+                .premium-table tbody td {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 0.75rem 0;
+                    border: none;
+                }
+
+                    .premium-table tbody td::before {
+                        content: attr(data-label);
+                        font-weight: 600;
+                        color: var(--text-secondary);
+                        text-transform: uppercase;
+                        font-size: 0.75rem;
+                    }
+
+            .employee-avatar-container {
+                justify-content: space-between;
+            }
+
+            .action-buttons {
+                justify-content: flex-end;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .header-background {
+                padding: 2rem 1.5rem;
+            }
+
+            .avatar-ring {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .stat-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .stat-icon-wrapper {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Enhanced navigation and functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Employee Index page loaded successfully');
+
+            // Add enhanced click listeners for better debugging
+            document.querySelectorAll('.btn-action').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    console.log('Navigation clicked:', this.href);
+                    console.log('Button type:', this.classList.contains('view') ? 'View' :
+                                this.classList.contains('edit') ? 'Edit' : 'Delete');
+                });
+            });
+
+            // Check if any buttons exist
+            const buttons = document.querySelectorAll('.btn-action');
+            console.log('Found', buttons.length, 'action buttons');
+
+            // Add confirmation for delete actions
+            document.querySelectorAll('.btn-action.delete').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    if (!confirm('Are you sure you want to delete this employee? This action cannot be undone.')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            // Show success/error messages
+            const successMessage = '@TempData["Success"]';
+            const errorMessage = '@TempData["Error"]';
+
+            if (successMessage) {
+                showNotification(successMessage, 'success');
+            }
+
+            if (errorMessage) {
+                showNotification(errorMessage, 'error');
+            }
+
+            function showNotification(message, type) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <div class="notification-content">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+
+                // Add styles
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? 'var(--success)' : 'var(--error)'};
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 0.75rem;
+                    box-shadow: var(--shadow-lg);
+                    z-index: 10000;
+                    animation: slideIn 0.3s ease;
+                `;
+
+                document.body.appendChild(notification);
+
+                // Remove after 5 seconds
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }
+        });
+    </script>
+}
+
+@functions {
+    public string GetRoleBadgeClass(string role)
+    {
+        return role?.ToLower() switch
+        {
+            "admin" => "admin",
+            "hod" => "hod",
+            "supervisor" => "supervisor",
+            "hr" => "hr",
+            "employee" => "employee",
+            _ => "employee"
+        };
+    }
+
+    public string GetRoleColor(string role)
+    {
+        return role?.ToLower() switch
+        {
+            "admin" => "error",
+            "hod" => "warning",
+            "supervisor" => "info",
+            "hr" => "success",
+            "employee" => "primary",
+            _ => "primary"
+        };
+    }
+
+    public string GetRoleIcon(string role)
+    {
+        return role?.ToLower() switch
+        {
+            "admin" => "fas fa-crown",
+            "hod" => "fas fa-user-graduate",
+            "supervisor" => "fas fa-user-tie",
+            "hr" => "fas fa-users-cog",
+            "employee" => "fas fa-user",
+            _ => "fas fa-user"
+        };
+    }
+}

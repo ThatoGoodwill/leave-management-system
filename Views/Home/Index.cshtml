@@ -1,0 +1,1577 @@
+﻿@using FIREBASEASPMVC.Models
+@{
+    ViewData["Title"] = "Dashboard";
+    var userSession = ViewBag.UserSession as UserSession;
+    var totalLeaves = ViewBag.TotalLeaves ?? 0;
+    var myLeaves = ViewBag.MyLeaves ?? 0;
+    var pendingApproval = ViewBag.PendingApproval ?? 0;
+    var canApprove = ViewBag.CanApprove ?? false;
+    var userRole = ViewBag.UserRole?.ToString() ?? "Employee";
+    var userDepartment = ViewBag.UserDepartment?.ToString() ?? "";
+}
+
+<div class="container-fluid px-4">
+    <!-- Premium Header Section -->
+    <div class="premium-header">
+        <div class="header-background">
+            <div class="header-content-wrapper">
+                <div class="header-main">
+                    <div class="header-text">
+                        <div class="welcome-badge">
+                            <i class="fas fa-rocket me-2"></i>Welcome Back, @userSession?.FirstName!
+                        </div>
+                        <h1 class="page-title">
+                            <span class="title-gradient">Dashboard Overview</span>
+                        </h1>
+                        <p class="page-subtitle">Real-time insights and leave management at your fingertips</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-pill">
+                            <i class="fas fa-calendar"></i>
+                            <span>@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-clock"></i>
+                            <span>@DateTime.Now.ToString("h:mm tt")</span>
+                        </div>
+                        <div class="stat-pill">
+                            <i class="fas fa-user-tag"></i>
+                            <span>@userRole</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(userDepartment))
+                        {
+                            <div class="stat-pill">
+                                <i class="fas fa-building"></i>
+                                <span>@userDepartment</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="user-profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-ring">
+                            <span class="initials">@userSession?.Initials</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h4>@userSession?.DisplayName</h4>
+                        <p>@userSession?.Email</p>
+                        <div class="profile-status">
+                            <div class="status-indicator active"></div>
+                            <span>Currently Active</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn-profile-action" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Total Leaves Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card primary-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@totalLeaves</div>
+                        <div class="stat-label">Total Leaves</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-chart-line"></i>
+                            <span>All Departments</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved Leaves Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card success-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">@(myLeaves > 0 ? myLeaves - 1 : 0)</div>
+                        <div class="stat-label">Approved Leaves</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-user-check"></i>
+                            <span>Confirmed Requests</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Approval Card -->
+        @if (canApprove)
+        {
+            <div class="col-xl-3 col-md-6">
+                <div class="premium-stat-card warning-stat">
+                    <div class="stat-glow"></div>
+                    <div class="stat-content">
+                        <div class="stat-icon-wrapper">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-details">
+                            <div class="stat-number">@pendingApproval</div>
+                            <div class="stat-label">Pending Approval</div>
+                            <div class="stat-trend pending">
+                                <i class="fas fa-pause"></i>
+                                <span>Awaiting Review</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Quick Actions Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="premium-stat-card info-stat">
+                <div class="stat-glow"></div>
+                <div class="stat-content">
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">Quick</div>
+                        <div class="stat-label">Actions</div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-rocket"></i>
+                            <span>Get Started</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row g-4 mb-4">
+        <!-- Left Column - Quick Actions & Performance -->
+        <div class="col-lg-5">
+            <!-- Quick Actions Panel -->
+            <div class="premium-data-card mb-4">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-bolt me-3"></i>
+                        <h3>Quick Actions</h3>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn success" onclick="location.href='@Url.Action("Index", "Leave")'">
+                            <i class="fas fa-list"></i>
+                            <span>My Leaves</span>
+                        </button>
+
+                        <button class="quick-action-btn info" onclick="location.href='@Url.Action("Index", "Analytics")'">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>View Analytics</span>
+                        </button>
+
+                        @if (userRole == "Admin" || userRole == "HR")
+                        {
+                            <button class="quick-action-btn dark" onclick="location.href='@Url.Action("Index", "Employee")'">
+                                <i class="fas fa-users"></i>
+                                <span>Manage Team</span>
+                            </button>
+                        }
+
+                        <button class="quick-action-btn secondary" onclick="location.href='@Url.Action("Index", "Profile")'">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics Card -->
+            <div class="premium-metric-card">
+                <div class="metric-content">
+                    <div class="metric-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="metric-details">
+                        <div class="metric-value">@(totalLeaves > 0 ? Math.Round((double)myLeaves / totalLeaves * 100, 1) : 0)%</div>
+                        <div class="metric-label">Your Leave Activity</div>
+                        <div class="metric-description">@myLeaves out of @totalLeaves total leaves in system</div>
+                    </div>
+                    <div class="metric-chart">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: @(totalLeaves > 0 ? Math.Round((double)myLeaves / totalLeaves * 100, 1) : 0)%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>@(totalLeaves > 0 ? Math.Round((double)myLeaves / totalLeaves * 100, 1) : 0)%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Role Info & Quick Links -->
+        <div class="col-lg-7">
+            <div class="row g-4 h-100">
+                <!-- Role Information -->
+                <div class="col-md-6">
+                    <div class="premium-data-card h-100">
+                        <div class="data-card-header">
+                            <div class="data-card-title">
+                                <i class="fas fa-user-shield me-3"></i>
+                                <h3>Role Information</h3>
+                            </div>
+                        </div>
+                        <div class="data-card-body">
+                            <div class="role-info">
+                                <div class="role-badge @userRole.ToLower()">
+                                    <i class="fas fa-@(userRole.ToLower() == "admin" ? "crown" : userRole.ToLower() == "hr" ? "users-cog" : "user")"></i>
+                                    <span>@userRole</span>
+                                </div>
+                                <div class="role-permissions">
+                                    @if (canApprove)
+                                    {
+                                        <div class="permission-item">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            <span>Can approve leave requests</span>
+                                        </div>
+                                    }
+                                    <div class="permission-item">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                        <span>Can submit leave requests</span>
+                                    </div>
+                                    <div class="permission-item">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                        <span>Can view analytics</span>
+                                    </div>
+                                    @if (userRole == "Admin")
+                                    {
+                                        <div class="permission-item">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            <span>Full system access</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Queue for Managers -->
+                @if (canApprove)
+                {
+                    <div class="col-md-6">
+                        <div class="premium-data-card h-100">
+                            <div class="data-card-header">
+                                <div class="data-card-title">
+                                    <i class="fas fa-tasks me-3"></i>
+                                    <h3>Approval Queue</h3>
+                                </div>
+                            </div>
+                            <div class="data-card-body">
+                                <div class="approval-stats">
+                                    <div class="approval-stat-item">
+                                        <div class="stat-value">@pendingApproval</div>
+                                        <div class="stat-label">Pending Reviews</div>
+                                        <div class="stat-description">
+                                            <i class="fas fa-info-circle"></i>
+                                            <span>Requests waiting for your action</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Quick Links Panel -->
+                <div class="col-12">
+                    <div class="premium-data-card">
+                        <div class="data-card-header">
+                            <div class="data-card-title">
+                                <i class="fas fa-calendar-check me-3"></i>
+                                <h3>Quick Links</h3>
+                            </div>
+                        </div>
+                        <div class="data-card-body">
+                            <div class="quick-links-list">
+                                <div class="quick-link-item">
+                                    <div class="link-icon">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </div>
+                                    <div class="link-content">
+                                        <h5>Submit Leave Request</h5>
+                                        <p>Apply for new leave with easy form</p>
+                                    </div>
+                                    <div class="link-arrow">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </div>
+                                </div>
+                                <div class="quick-link-item">
+                                    <div class="link-icon">
+                                        <i class="fas fa-history"></i>
+                                    </div>
+                                    <div class="link-content">
+                                        <h5>View My Leave History</h5>
+                                        <p>Check your past and current leaves</p>
+                                    </div>
+                                    <div class="link-arrow">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </div>
+                                </div>
+                                @if (canApprove)
+                                {
+                                    <div class="quick-link-item">
+                                        <div class="link-icon">
+                                            <i class="fas fa-check-double"></i>
+                                        </div>
+                                        <div class="link-content">
+                                            <h5>Review Pending Requests</h5>
+                                            <p>@pendingApproval requests awaiting your approval</p>
+                                        </div>
+                                        <div class="link-arrow">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Section - System Status & Department Overview -->
+    <div class="row g-4">
+        <!-- System Status Panel -->
+        <div class="col-lg-4">
+            <div class="premium-data-card h-100">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-server me-3"></i>
+                        <h3>System Status</h3>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="status-list">
+                        <div class="status-item online">
+                            <div class="status-indicator"></div>
+                            <span class="status-label">Application Server</span>
+                            <span class="status-value">Operational</span>
+                        </div>
+                        <div class="status-item online">
+                            <div class="status-indicator"></div>
+                            <span class="status-label">Database</span>
+                            <span class="status-value">Connected</span>
+                        </div>
+                        <div class="status-item online">
+                            <div class="status-indicator"></div>
+                            <span class="status-label">Authentication</span>
+                            <span class="status-value">Active</span>
+                        </div>
+                        <div class="status-item online">
+                            <div class="status-indicator"></div>
+                            <span class="status-label">Leave System</span>
+                            <span class="status-value">Running</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Overview Section -->
+        @if (userRole == "Admin" || userRole == "HR" || userRole == "HOD")
+        {
+            <div class="col-lg-8">
+                <div class="premium-data-card h-100">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <i class="fas fa-chart-bar me-3"></i>
+                            <h3>Department Overview</h3>
+                        </div>
+                        <div class="data-card-actions">
+                            <a href="@Url.Action("Index", "Analytics")" class="btn-view-all">
+                                View Full Analytics <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="department-overview">
+                            <div class="dept-stat">
+                                <div class="dept-icon">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="dept-info">
+                                    <div class="dept-name">@userDepartment</div>
+                                    <div class="dept-leaves">@totalLeaves Total Leaves</div>
+                                </div>
+                            </div>
+                            <div class="dept-actions">
+                                <div class="action-count">
+                                    <span class="count">@pendingApproval</span>
+                                    <span class="label">Pending Approval</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Additional space for non-manager users -->
+            <div class="col-lg-8">
+                <div class="premium-data-card h-100">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <i class="fas fa-info-circle me-3"></i>
+                            <h3>Welcome to Leave Management</h3>
+                        </div>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="welcome-message">
+                            <p>You have <strong>@myLeaves</strong> leave requests in the system. Use the quick actions above to manage your leaves or submit new requests.</p>
+                            <div class="welcome-tips">
+                                <div class="tip-item">
+                                    <i class="fas fa-lightbulb text-warning"></i>
+                                    <span>Submit leave requests in advance for better planning</span>
+                                </div>
+                                <div class="tip-item">
+                                    <i class="fas fa-lightbulb text-warning"></i>
+                                    <span>Check your leave history to track your time off</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Premium Design System */
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #8B5CF6;
+            --secondary: #06B6D4;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            /* Premium Gradients */
+            --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-error: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --gradient-info: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            --gradient-dark: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            /* Enhanced Shadows */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .container-fluid {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Premium Header Styles */
+        .premium-header {
+            margin-bottom: 2rem;
+        }
+
+        .header-background {
+            background: var(--gradient-primary);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            margin: 0 0.5rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+            .header-background::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.05)" points="0,1000 1000,0 1000,1000"/></svg>');
+                background-size: cover;
+            }
+
+        .header-content-wrapper {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #E0E7FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 500px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 280px;
+        }
+
+        .profile-avatar {
+            position: relative;
+        }
+
+        .avatar-ring {
+            width: 3.5rem;
+            height: 3.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        .profile-info h4 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
+        }
+
+        .profile-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+            .status-indicator.active {
+                background: #10B981;
+            }
+
+        .profile-actions {
+            margin-left: auto;
+        }
+
+        .btn-profile-action {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .btn-profile-action:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+            }
+
+        /* Premium Stat Cards */
+        .premium-stat-card {
+            background: var(--surface);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+            .premium-stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: var(--shadow-xl);
+            }
+
+        .stat-glow {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .premium-stat-card:hover .stat-glow {
+            opacity: 0.1;
+        }
+
+        .stat-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon-wrapper {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .primary-stat .stat-icon-wrapper {
+            background: var(--gradient-primary);
+        }
+
+        .success-stat .stat-icon-wrapper {
+            background: var(--gradient-success);
+        }
+
+        .warning-stat .stat-icon-wrapper {
+            background: var(--gradient-warning);
+        }
+
+        .info-stat .stat-icon-wrapper {
+            background: var(--gradient-info);
+        }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+            .stat-trend.up {
+                color: var(--success);
+            }
+
+            .stat-trend.pending {
+                color: var(--warning);
+            }
+
+            .stat-trend i {
+                font-size: 0.6rem;
+            }
+
+        /* Premium Data Cards */
+        .premium-data-card {
+            background: var(--surface);
+            border-radius: 1.25rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .data-card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+            .data-card-title h3 {
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+            }
+
+            .data-card-title i {
+                color: var(--primary);
+                font-size: 1.25rem;
+            }
+
+        .data-card-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn-view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .data-card-body {
+            padding: 1.5rem;
+        }
+
+        /* Quick Actions Grid */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1.25rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+            .quick-action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+                text-decoration: none;
+                color: var(--text-primary);
+            }
+
+            .quick-action-btn.success:hover {
+                border-color: var(--success);
+                color: var(--success);
+            }
+
+            .quick-action-btn.info:hover {
+                border-color: var(--info);
+                color: var(--info);
+            }
+
+            .quick-action-btn.dark:hover {
+                border-color: var(--dark);
+                color: var(--dark);
+            }
+
+            .quick-action-btn.secondary:hover {
+                border-color: var(--secondary);
+                color: var(--secondary);
+            }
+
+            .quick-action-btn i {
+                font-size: 1.25rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .quick-action-btn span {
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+
+        /* System Status Styles */
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--light);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+            .status-item .status-indicator {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+            }
+
+            .status-item.online .status-indicator {
+                background: var(--success);
+            }
+
+        .status-label {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .status-value {
+            font-size: 0.75rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Premium Metric Card */
+        .premium-metric-card {
+            background: var(--surface);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .metric-content {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .metric-icon {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 1rem;
+            background: var(--gradient-success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .metric-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .metric-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .metric-description {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+        }
+
+        .metric-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-bar-container {
+            width: 120px;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Approval Stats */
+        .approval-stats {
+            text-align: center;
+        }
+
+        .approval-stat-item {
+            padding: 1.5rem 1rem;
+        }
+
+            .approval-stat-item .stat-value {
+                font-size: 2.5rem;
+                font-weight: 800;
+                color: var(--warning);
+                line-height: 1;
+                margin-bottom: 0.5rem;
+            }
+
+            .approval-stat-item .stat-label {
+                font-size: 0.875rem;
+                color: var(--text-secondary);
+                margin-bottom: 1rem;
+            }
+
+        .stat-description {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+            .stat-description i {
+                color: var(--info);
+            }
+
+        /* Role Information */
+        .role-info {
+            text-align: center;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            font-size: 0.875rem;
+        }
+
+            .role-badge.admin {
+                background: rgba(99, 102, 241, 0.1);
+                color: var(--primary);
+                border: 1px solid rgba(99, 102, 241, 0.2);
+            }
+
+            .role-badge.hr {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success);
+                border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+
+            .role-badge.hod {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--warning);
+                border: 1px solid rgba(245, 158, 11, 0.2);
+            }
+
+            .role-badge.employee {
+                background: rgba(107, 114, 128, 0.1);
+                color: var(--text-secondary);
+                border: 1px solid rgba(107, 114, 128, 0.2);
+            }
+
+        .role-permissions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            background: var(--light);
+            font-size: 0.875rem;
+        }
+
+        /* Quick Links List */
+        .quick-links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .quick-link-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .quick-link-item:hover {
+                transform: translateX(3px);
+                border-color: var(--primary);
+                background: var(--surface);
+            }
+
+        .link-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .link-content {
+            flex: 1;
+        }
+
+            .link-content h5 {
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+                color: var(--text-primary);
+                font-size: 0.875rem;
+            }
+
+            .link-content p {
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+                margin: 0;
+            }
+
+        .link-arrow {
+            color: var(--text-tertiary);
+            font-size: 0.875rem;
+        }
+
+        /* Department Overview */
+        .department-overview {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+        }
+
+        .dept-stat {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dept-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .dept-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dept-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .dept-leaves {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .dept-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-count {
+            text-align: center;
+        }
+
+            .action-count .count {
+                display: block;
+                font-size: 1.75rem;
+                font-weight: 800;
+                color: var(--warning);
+                line-height: 1;
+            }
+
+            .action-count .label {
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+            }
+
+        /* Welcome Message for Non-Managers */
+        .welcome-message {
+            text-align: center;
+        }
+
+            .welcome-message p {
+                margin-bottom: 1.5rem;
+                color: var(--text-secondary);
+            }
+
+        .welcome-tips {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--light);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        /* Enhanced Responsive Design */
+        @@media (max-width: 1200px) {
+            .header-content-wrapper {
+                gap: 1.5rem;
+            }
+
+            .page-title {
+                font-size: 2.25rem;
+            }
+
+            .user-profile-card {
+                min-width: 250px;
+            }
+        }
+
+        @@media (max-width: 992px) {
+            .header-content-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .user-profile-card {
+                min-width: auto;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .header-stats {
+                justify-content: center;
+            }
+
+            .metric-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .department-overview {
+                flex-direction: column;
+                gap: 1.25rem;
+                text-align: center;
+            }
+
+            .dept-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stat-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .quick-links-list {
+                gap: 0.5rem;
+            }
+
+            .quick-link-item {
+                padding: 0.75rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .header-background {
+                padding: 2rem 1.5rem;
+                margin: 0 0.25rem;
+            }
+
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .page-subtitle {
+                font-size: 1rem;
+            }
+
+            .header-stats {
+                gap: 0.5rem;
+            }
+
+            .stat-pill {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .user-profile-card {
+                padding: 1.25rem;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-actions {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+
+            .premium-stat-card {
+                padding: 1.25rem;
+            }
+
+            .stat-icon-wrapper {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.1rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .data-card-header {
+                padding: 1rem 1.25rem;
+            }
+
+            .data-card-body {
+                padding: 1.25rem;
+            }
+
+            .metric-content {
+                gap: 1rem;
+            }
+
+            .metric-icon {
+                width: 3.5rem;
+                height: 3.5rem;
+                font-size: 1.25rem;
+            }
+
+            .metric-value {
+                font-size: 2rem;
+            }
+
+            .progress-bar-container {
+                width: 100px;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .header-background {
+                padding: 1.5rem 1rem;
+                border-radius: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .welcome-badge {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .avatar-ring {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1rem;
+            }
+
+            .premium-stat-card {
+                border-radius: 1rem;
+                padding: 1rem;
+            }
+
+            .premium-data-card {
+                border-radius: 1rem;
+            }
+
+            .data-card-header {
+                padding: 1rem;
+            }
+
+            .data-card-body {
+                padding: 1rem;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .quick-action-btn {
+                padding: 1rem 0.5rem;
+            }
+
+            .metric-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .metric-chart {
+                order: -1;
+            }
+
+            .progress-bar-container {
+                width: 80px;
+            }
+
+            .role-badge {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .permission-item {
+                font-size: 0.8rem;
+            }
+
+            .quick-link-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .link-content {
+                text-align: center;
+            }
+        }
+
+        @@media (max-width: 400px) {
+            .header-stats {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stat-pill {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .page-title {
+                font-size: 1.25rem;
+            }
+
+            .page-subtitle {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Height utilities for equal card heights */
+        .h-100 {
+            height: 100% !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Dashboard functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click events to quick link items
+            const quickLinkItems = document.querySelectorAll('.quick-link-item');
+            quickLinkItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // You can add navigation logic here based on the content
+                    const title = this.querySelector('h5').textContent;
+                    if (title.includes('Submit Leave')) {
+                        window.location.href = '@Url.Action("Create", "Leave")';
+                    } else if (title.includes('Leave History')) {
+                        window.location.href = '@Url.Action("MyLeaves", "Leave")';
+                    } else if (title.includes('Pending Requests')) {
+                        window.location.href = '@Url.Action("Pending", "Leave")';
+                    }
+                });
+            });
+        });
+
+        function refreshDashboard() {
+            // Show loading state
+            const refreshBtn = document.querySelector('.btn-profile-action');
+            const originalHtml = refreshBtn.innerHTML;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            refreshBtn.disabled = true;
+
+            // Reload the page after a short delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+
+        // Auto-refresh every 5 minutes
+        setInterval(() => {
+            // Optional: Add auto-refresh logic here
+            // refreshDashboard();
+        }, 300000); // 5 minutes
+    </script>
+}

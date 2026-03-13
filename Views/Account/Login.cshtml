@@ -1,0 +1,156 @@
+﻿@model LoginModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_LayoutAuth";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="card-header">
+            <div class="card-header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="logo-text">LeavePulse</div>
+                </div>
+                <p class="card-subtitle">Sign in to your account</p>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>@TempData["Success"]</div>
+                </div>
+            }
+
+            @if (ViewData.ModelState.ErrorCount > 0)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Login" method="post" id="loginForm">
+                <div class="form-group">
+                    <label asp-for="EmailAddress" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-icon">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <input asp-for="EmailAddress" class="form-control" placeholder="Enter your email address" required>
+                    </div>
+                    <span asp-validation-for="EmailAddress" class="validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <div class="input-group password-group">
+                        <span class="input-group-icon">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input asp-for="Password" type="password" class="form-control password-input" placeholder="Enter your password" required id="passwordInput">
+                        <span class="input-group-icon password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="passwordIcon"></i>
+                        </span>
+                    </div>
+                    <span asp-validation-for="Password" class="validation-error"></span>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input asp-for="RememberMe" class="checkbox-input">
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Remember me</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginButton">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <!-- Debug section (remove in production) -->
+            <div class="mt-4 p-3 bg-light rounded">
+                <small class="text-muted">
+                    <strong>Debug Info:</strong> Having login issues?
+                    <a href="javascript:void(0)" onclick="testLogin()">Test user lookup</a>
+                </small>
+            </div>
+        </div>
+        <div class="card-footer">
+            <small class="footer-text">
+                &copy; 2025 LeavePulse. All rights reserved.
+            </small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const passwordIcon = document.getElementById('passwordIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.classList.remove('fa-eye');
+                passwordIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.classList.remove('fa-eye-slash');
+                passwordIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Test login function for debugging
+        function testLogin() {
+            const email = document.getElementById('EmailAddress').value;
+            if (!email) {
+                alert('Please enter an email address first');
+                return;
+            }
+
+            const loginBtn = document.getElementById('loginButton');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Testing...</span>';
+            loginBtn.disabled = true;
+
+            fetch(`/Employee/TestLogin?email=${encodeURIComponent(email)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`✅ User found!\n\nName: ${data.employee.firstName} ${data.employee.lastName}\nRole: ${data.employee.role}\nDepartment: ${data.employee.department}\nEmployee ID: ${data.employee.employeeId}`);
+                    } else {
+                        alert(`❌ User not found: ${data.message || data.error}`);
+                    }
+                })
+                .catch(error => {
+                    alert('Error testing login: ' + error);
+                })
+                .finally(() => {
+                    loginBtn.innerHTML = originalText;
+                    loginBtn.disabled = false;
+                });
+        }
+
+        // Add Enter key support
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('passwordInput');
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('loginForm').submit();
+                }
+            });
+        });
+    </script>
+}

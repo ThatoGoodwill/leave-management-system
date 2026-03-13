@@ -1,0 +1,115 @@
+﻿@{
+    ViewData["Title"] = "Invite Employees";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="mb-4">
+        <h1 class="h3 mb-2">Invite Employees</h1>
+        <p class="text-muted">Add new employees to the system</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Main Form -->
+    <div class="card">
+        <div class="card-body p-4">
+            <form asp-action="SendInvitations" method="post">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>First Name</th>
+                                <th>Email</th>
+                                <th>Password</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table-body">
+                            <tr>
+                                <td>
+                                    <input type="text" name="employees[0].FirstName" class="form-control" placeholder="First name" required />
+                                </td>
+                                <td>
+                                    <input type="email" name="employees[0].EmailAddress" class="form-control" placeholder="Email address" required />
+                                </td>
+                                <td>
+                                    <input type="text" name="employees[0].Password" class="form-control" placeholder="Password" required />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary" onclick="addRow()">
+                        <i class="fas fa-plus me-2"></i>Add Row
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i>Send Invites
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let index = 1;
+
+        function addRow() {
+            const tbody = document.getElementById('employee-table-body');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <input type="text" name="employees[${index}].FirstName" class="form-control" placeholder="First name" required />
+                </td>
+                <td>
+                    <input type="email" name="employees[${index}].EmailAddress" class="form-control" placeholder="Email address" required />
+                </td>
+                <td>
+                    <input type="text" name="employees[${index}].Password" class="form-control" placeholder="Password" required />
+                </td>
+            `;
+            tbody.appendChild(row);
+            index++;
+        }
+    </script>
+}
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+    }
+
+    .table th {
+        font-weight: 600;
+        color: #555;
+        border-bottom: 2px solid #e0e0e0;
+        padding: 1rem 0.5rem;
+    }
+
+    .table td {
+        padding: 1rem 0.5rem;
+        vertical-align: middle;
+    }
+
+    .form-control {
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .btn {
+        border-radius: 6px;
+        padding: 0.5rem 1.5rem;
+    }
+</style>

@@ -1,0 +1,1011 @@
+﻿@using FIREBASEASPMVC.Services
+@inject IAuthService AuthService
+@{
+    var userSession = await AuthService.GetCurrentUserAsync();
+    var userRole = userSession?.Role ?? "Employee";
+    var isManagement = userRole == "Supervisor" || userRole == "HOD" || userRole == "HR" || userRole == "Admin";
+    var isHRAdmin = userRole == "HR" || userRole == "Admin";
+    var userDisplayName = userSession?.DisplayName ?? "Guest User";
+    var userFirstName = userSession?.FirstName ?? "User";
+    var userLastName = userSession?.LastName ?? "";
+    var userDepartment = userSession?.Department ?? "";
+    var userInitials = userSession?.Initials ?? "U";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LeavePulse</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #8B5CF6;
+            --secondary-color: #06B6D4;
+            --success-color: #10B981;
+            --warning-color: #F59E0B;
+            --error-color: #EF4444;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --text-lighter: #9CA3AF;
+            --border-color: #E5E7EB;
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --sidebar-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --surface: #FFFFFF;
+            --background: #F8FAFC;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--background);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: var(--sidebar-transition);
+            overflow-x: hidden;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Premium Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--surface) 0%, #fafafa 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 1000;
+            transition: var(--sidebar-transition);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08), 2px 0 6px rgba(0, 0, 0, 0.05);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+            .sidebar.collapsed {
+                width: var(--sidebar-collapsed-width);
+            }
+
+            /* Enhanced Scrollbar for Sidebar */
+            .sidebar::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            .sidebar::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background: var(--border-color);
+                border-radius: 10px;
+            }
+
+                .sidebar::-webkit-scrollbar-thumb:hover {
+                    background: var(--text-lighter);
+                }
+
+        /* Premium User Profile Section */
+        .user-profile {
+            padding: 25px 20px 20px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: var(--sidebar-transition);
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+            margin: 0 auto 15px;
+            transition: var(--sidebar-transition);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+            border: 3px solid white;
+        }
+
+        .sidebar.collapsed .user-avatar {
+            width: 45px;
+            height: 45px;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .user-name {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: var(--sidebar-transition);
+            line-height: 1.3;
+            opacity: 1;
+            height: auto;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .user-name {
+            opacity: 0;
+            height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            transition: var(--sidebar-transition);
+            font-weight: 500;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 4px 10px;
+            border-radius: 10px;
+            display: inline-block;
+            opacity: 1;
+            height: auto;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .user-role {
+            opacity: 0;
+            height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Enhanced Toggle Button - Top Right Position */
+        .sidebar-toggle {
+            position: absolute;
+            top: 25px;
+            right: -12px;
+            background: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25), 0 0 0 4px rgba(99, 102, 241, 0.1);
+            z-index: 1001;
+        }
+
+            .sidebar-toggle:hover {
+                background: var(--primary-color);
+                transform: scale(1.15) rotate(180deg);
+                box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4), 0 0 0 6px rgba(99, 102, 241, 0.15);
+            }
+
+                .sidebar-toggle:hover i {
+                    color: white;
+                    transform: scale(1.1);
+                }
+
+            .sidebar-toggle i {
+                font-size: 0.7rem;
+                color: var(--primary-color);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+        /* Enhanced Navigation Container */
+        .nav-container {
+            padding: 15px 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: var(--sidebar-transition);
+        }
+
+        .navigation-content {
+            flex: 1;
+            padding: 0 8px;
+            transition: var(--sidebar-transition);
+        }
+
+        .logout-section {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+            background: rgba(248, 250, 252, 0.8);
+            backdrop-filter: blur(10px);
+            transition: var(--sidebar-transition);
+        }
+
+        /* Premium Navigation Styles */
+        .professional-nav {
+            padding: 0;
+            margin: 0;
+            transition: var(--sidebar-transition);
+        }
+
+        .nav-item {
+            margin-bottom: 2px;
+            position: relative;
+            transition: var(--sidebar-transition);
+        }
+
+        .nav-link-professional {
+            color: var(--text-light);
+            padding: 12px 16px;
+            margin: 2px 8px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            white-space: nowrap;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            position: relative;
+            overflow: visible;
+            width: calc(100% - 16px);
+        }
+
+        .sidebar.collapsed .nav-link-professional {
+            width: calc(100% - 16px);
+            margin: 2px 8px;
+            padding: 12px;
+            justify-content: center;
+        }
+
+        .nav-link-professional::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .nav-link-professional:hover::before {
+            left: 100%;
+        }
+
+        .nav-link-professional:hover {
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--primary-color);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+
+        .sidebar.collapsed .nav-link-professional:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-link-professional.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+            transform: translateX(4px);
+        }
+
+        .sidebar.collapsed .nav-link-professional.active {
+            transform: scale(1.05);
+        }
+
+        .nav-link-professional i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            transition: var(--sidebar-transition);
+            color: inherit;
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed .nav-link-professional i {
+            margin-right: 0;
+            font-size: 1.2rem;
+        }
+
+        .nav-link-professional:hover i,
+        .nav-link-professional.active i {
+            color: inherit;
+            transform: scale(1.1);
+        }
+
+        .nav-text-professional {
+            transition: var(--sidebar-transition);
+            opacity: 1;
+            font-size: 0.9rem;
+            font-weight: inherit;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .nav-text-professional {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            margin: 0;
+            position: absolute;
+        }
+
+        /* Enhanced Tooltip System */
+        .nav-tooltip {
+            position: absolute;
+            left: calc(100% + 15px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-10px);
+            background: var(--text-dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1002;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            min-width: 120px;
+            text-align: center;
+        }
+
+            .nav-tooltip::before {
+                content: '';
+                position: absolute;
+                right: 100%;
+                top: 50%;
+                transform: translateY(-50%);
+                border: 6px solid transparent;
+                border-right-color: var(--text-dark);
+            }
+
+        .sidebar.collapsed .nav-link-professional:hover .nav-tooltip,
+        .sidebar.collapsed .logout-btn:hover .nav-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Main Content Area - Proper Spacing */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--sidebar-transition);
+            background: var(--background);
+            position: relative;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: var(--sidebar-collapsed-width);
+            width: calc(100% - var(--sidebar-collapsed-width));
+        }
+
+        .content-wrapper {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: var(--sidebar-transition);
+        }
+
+        .content-header {
+            margin-bottom: 30px;
+            padding: 0 10px;
+            transition: var(--sidebar-transition);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--text-dark) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: var(--sidebar-transition);
+        }
+
+        .content-body {
+            flex: 1;
+            background-color: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.04);
+            padding: 30px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            position: relative;
+            transition: var(--sidebar-transition);
+        }
+
+            .content-body::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+                border-radius: 16px 16px 0 0;
+            }
+
+        /* Premium Footer */
+        .footer {
+            margin-top: 30px;
+            padding: 25px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: var(--sidebar-transition);
+        }
+
+            .footer a {
+                color: var(--primary-color);
+                text-decoration: none;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+                .footer a:hover {
+                    color: var(--primary-dark);
+                    text-decoration: underline;
+                }
+
+        /* Enhanced Logout Button */
+        .logout-btn {
+            background: transparent !important;
+            border: none !important;
+            color: var(--text-light) !important;
+            width: calc(100% - 16px);
+            text-align: left;
+            padding: 12px 16px;
+            margin: 0 8px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            position: relative;
+            overflow: visible;
+        }
+
+        .sidebar.collapsed .logout-btn {
+            width: calc(100% - 16px);
+            margin: 0 8px;
+            padding: 12px;
+            justify-content: center;
+        }
+
+        .logout-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .logout-btn:hover::before {
+            left: 100%;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.08) !important;
+            color: var(--error-color) !important;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+        }
+
+        .sidebar.collapsed .logout-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .logout-btn:hover i {
+            color: var(--error-color) !important;
+            transform: scale(1.1);
+        }
+
+        .logout-btn i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            transition: var(--sidebar-transition);
+            color: inherit;
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed .logout-btn i {
+            margin-right: 0;
+            font-size: 1.2rem;
+        }
+
+        .logout-text {
+            transition: var(--sidebar-transition);
+            opacity: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .logout-text {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            margin: 0;
+            position: absolute;
+        }
+
+        /* Collapse State Indicator */
+        .collapse-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1003;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar.collapsed .collapse-indicator {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Responsive Enhancements */
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: var(--sidebar-width);
+            }
+
+                .sidebar.mobile-open {
+                    transform: translateX(0);
+                }
+
+                .sidebar.collapsed {
+                    transform: translateX(-100%);
+                    width: var(--sidebar-width);
+                }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .content-body {
+                padding: 20px;
+                border-radius: 12px;
+            }
+
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            .sidebar-toggle {
+                display: none;
+            }
+            /* Mobile menu overlay */
+            .mobile-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                backdrop-filter: blur(4px);
+            }
+
+                .mobile-overlay.active {
+                    display: block;
+                }
+            /* Hide tooltips on mobile */
+            .nav-tooltip {
+                display: none;
+            }
+        }
+
+        /* Animation for mobile menu */
+        @@keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar.mobile-open {
+            animation: slideInLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Enhanced focus states for accessibility */
+        .nav-link-professional:focus,
+        .logout-btn:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* Loading state for sidebar */
+        .sidebar.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Smooth transitions for all interactive elements */
+        .sidebar * {
+            transition: var(--sidebar-transition);
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Mobile Overlay -->
+        <div class="mobile-overlay" id="mobileOverlay"></div>
+
+        <!-- Premium Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Collapse State Indicator -->
+            <div class="collapse-indicator" id="collapseIndicator">
+                Collapsed
+            </div>
+
+            <!-- Enhanced Toggle Button - Now at Top Right -->
+            <div class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+
+            <!-- Premium User Profile Section -->
+            <div class="user-profile">
+                <div class="user-avatar">
+                    @userInitials
+                </div>
+                <div class="user-name">
+                    @userDisplayName
+                </div>
+                <div class="user-role">
+                    @if (!string.IsNullOrEmpty(userDepartment) && !string.IsNullOrEmpty(userRole))
+                    {
+                        <text>@userDepartment @userRole</text>
+                    }
+                    else if (!string.IsNullOrEmpty(userRole))
+                    {
+                        <text>@userRole</text>
+                    }
+                    else
+                    {
+                        <text>Guest User</text>
+                    }
+                </div>
+            </div>
+
+            <!-- Premium Navigation -->
+            <div class="nav-container">
+                <div class="navigation-content">
+                    <ul class="nav flex-column professional-nav">
+                        <!-- Always show these to all users -->
+                        <li class="nav-item">
+                            <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i>
+                                <span class="nav-text-professional">Dashboard</span>
+                                <span class="nav-tooltip">Dashboard</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "TeamCalendar" ? "active" : "")" asp-controller="TeamCalendar" asp-action="Index">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span class="nav-text-professional">Team Calendar</span>
+                                <span class="nav-tooltip">Team Calendar</span>
+                            </a>
+                        </li>
+
+                        <!-- Leave Management - Available to ALL users -->
+                        <li class="nav-item">
+                            <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Leave" ? "active" : "")" asp-controller="Leave" asp-action="Index">
+                                <i class="fas fa-list-alt"></i>
+                                <span class="nav-text-professional">Leaves</span>
+                                <span class="nav-tooltip">Leaves</span>
+                            </a>
+                        </li>
+
+                        <!-- Management Features - Show based on user role -->
+                        @if (isManagement)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Analytics" ? "active" : "")" asp-controller="Analytics" asp-action="Index">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span class="nav-text-professional">Analytics & Reports</span>
+                                    <span class="nav-tooltip">Analytics & Reports</span>
+                                </a>
+                            </li>
+                        }
+
+                        <!-- HR/Admin Only Features -->
+                        @if (isHRAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Controller"]?.ToString() == "LeaveAssignment" ? "active" : "")" asp-controller="LeavePolicy" asp-action="Index">
+                                    <i class="fas fa-scale-balanced"></i>
+                                    <span class="nav-text-professional">Assign Balances</span>
+                                    <span class="nav-tooltip">Assign Balances</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Employee" ? "active" : "")" asp-controller="Employee" asp-action="Index">
+                                    <i class="fas fa-users"></i>
+                                    <span class="nav-text-professional">Team Management</span>
+                                    <span class="nav-tooltip">Team Management</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Upload" && ViewContext.RouteData.Values["Controller"]?.ToString() == "EmployeeCsv" ? "active" : "")" asp-controller="EmployeeCsv" asp-action="Upload">
+                                    <i class="fas fa-file-import"></i>
+                                    <span class="nav-text-professional">Import Employees (CSV)</span>
+                                    <span class="nav-tooltip">Import Employees</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "EmployeeInvitation" ? "active" : "")" asp-controller="EmployeeInvitation" asp-action="Index">
+                                    <i class="fas fa-envelope"></i>
+                                    <span class="nav-text-professional">Invite Employees</span>
+                                    <span class="nav-tooltip">Invite Employees</span>
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Always show Profile to all users -->
+                        <li class="nav-item">
+                            <a class="nav-link-professional @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index">
+                                <i class="fas fa-user"></i>
+                                <span class="nav-text-professional">Profile</span>
+                                <span class="nav-tooltip">Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Enhanced Logout Section at Bottom -->
+                <div class="logout-section">
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline w-100">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="logout-btn border-0 bg-transparent w-100 text-start">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span class="logout-text">Logout</span>
+                            <span class="nav-tooltip">Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                <div class="content-header">
+                    <h1 class="page-title">@ViewData["Title"]</h1>
+                </div>
+
+                <div class="content-body">
+                    @RenderBody()
+                </div>
+
+                <footer class="footer text-center text-muted">
+                    &copy; 2025 - LeavePulse | <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Enhanced Sidebar Toggle Functionality with Persistent State
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const collapseIndicator = document.getElementById('collapseIndicator');
+            const mobileOverlay = document.getElementById('mobileOverlay');
+            const toggleIcon = sidebarToggle.querySelector('i');
+            const mainContent = document.querySelector('.main-content');
+            const isMobile = window.innerWidth <= 768;
+
+            // Initialize sidebar state from localStorage
+            function initializeSidebarState() {
+                const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+
+                if (isMobile) {
+                    sidebar.classList.add('collapsed');
+                    mobileOverlay.classList.remove('active');
+                    mainContent.style.marginLeft = '0';
+                    mainContent.style.width = '100%';
+                    collapseIndicator.style.opacity = '0';
+                } else {
+                    if (isCollapsed) {
+                        sidebar.classList.add('collapsed');
+                        toggleIcon.classList.remove('fa-chevron-left');
+                        toggleIcon.classList.add('fa-chevron-right');
+                        mainContent.style.marginLeft = 'var(--sidebar-collapsed-width)';
+                        mainContent.style.width = 'calc(100% - var(--sidebar-collapsed-width))';
+                        collapseIndicator.style.opacity = '1';
+                    } else {
+                        sidebar.classList.remove('collapsed');
+                        toggleIcon.classList.remove('fa-chevron-right');
+                        toggleIcon.classList.add('fa-chevron-left');
+                        mainContent.style.marginLeft = 'var(--sidebar-width)';
+                        mainContent.style.width = 'calc(100% - var(--sidebar-width))';
+                        collapseIndicator.style.opacity = '0';
+                    }
+                }
+            }
+
+            // Toggle sidebar function
+            function toggleSidebar() {
+                if (isMobile) {
+                    sidebar.classList.toggle('mobile-open');
+                    mobileOverlay.classList.toggle('active');
+                } else {
+                    sidebar.classList.toggle('collapsed');
+
+                    if (sidebar.classList.contains('collapsed')) {
+                        toggleIcon.classList.remove('fa-chevron-left');
+                        toggleIcon.classList.add('fa-chevron-right');
+                        localStorage.setItem('sidebarCollapsed', 'true');
+                        mainContent.style.marginLeft = 'var(--sidebar-collapsed-width)';
+                        mainContent.style.width = 'calc(100% - var(--sidebar-collapsed-width))';
+                        collapseIndicator.style.opacity = '1';
+                    } else {
+                        toggleIcon.classList.remove('fa-chevron-right');
+                        toggleIcon.classList.add('fa-chevron-left');
+                        localStorage.setItem('sidebarCollapsed', 'false');
+                        mainContent.style.marginLeft = 'var(--sidebar-width)';
+                        mainContent.style.width = 'calc(100% - var(--sidebar-width))';
+                        collapseIndicator.style.opacity = '0';
+                    }
+                }
+            }
+
+            // Close sidebar when clicking outside on mobile
+            function closeMobileSidebar() {
+                if (isMobile && sidebar.classList.contains('mobile-open')) {
+                    sidebar.classList.remove('mobile-open');
+                    mobileOverlay.classList.remove('active');
+                }
+            }
+
+            // Initialize sidebar state
+            initializeSidebarState();
+
+            // Add click event listener to toggle button
+            sidebarToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleSidebar();
+            });
+
+            // Close sidebar when clicking on overlay
+            mobileOverlay.addEventListener('click', closeMobileSidebar);
+
+            // Close sidebar when clicking on nav links on mobile
+            document.querySelectorAll('.nav-link-professional').forEach(link => {
+                link.addEventListener('click', function() {
+                    if (isMobile) {
+                        closeMobileSidebar();
+                    }
+                });
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                const newIsMobile = window.innerWidth <= 768;
+
+                if (newIsMobile && !isMobile) {
+                    // Switching to mobile
+                    closeMobileSidebar();
+                    mainContent.style.marginLeft = '0';
+                    mainContent.style.width = '100%';
+                    collapseIndicator.style.opacity = '0';
+                } else if (!newIsMobile && isMobile) {
+                    // Switching to desktop
+                    closeMobileSidebar();
+                    initializeSidebarState();
+                }
+            });
+
+            // Add smooth loading state
+            sidebar.classList.add('loading');
+            setTimeout(() => {
+                sidebar.classList.remove('loading');
+            }, 500);
+
+            // Enhanced keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMobileSidebar();
+                }
+            });
+
+            // Enhanced tooltip positioning and visibility
+            function enhanceTooltips() {
+                document.querySelectorAll('.nav-link-professional, .logout-btn').forEach(element => {
+                    element.addEventListener('mouseenter', function() {
+                        if (sidebar.classList.contains('collapsed') && !isMobile) {
+                            const tooltip = this.querySelector('.nav-tooltip');
+                            if (tooltip) {
+                                tooltip.style.zIndex = '1003';
+                            }
+                        }
+                    });
+
+                    element.addEventListener('mouseleave', function() {
+                        if (sidebar.classList.contains('collapsed') && !isMobile) {
+                            const tooltip = this.querySelector('.nav-tooltip');
+                            if (tooltip) {
+                                tooltip.style.zIndex = '1002';
+                            }
+                        }
+                    });
+                });
+            }
+
+            enhanceTooltips();
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
